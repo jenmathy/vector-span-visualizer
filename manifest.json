@@ -1,21 +1,21 @@
 {
-  "name": "Vector Span Lab — 2D & 3D Linear Algebra Explorer",
-  "short_name": "Vector Span Lab",
-  "description": "Interactive 2D and 3D vector span, subspace projection, dot product, and cross product visualizer.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#020617",
-  "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-    {
+"name": "Vector Span Lab — 2D & 3D Linear Algebra Explorer",
+"short_name": "Vector Span Lab",
+"description": "Interactive 2D and 3D vector span, subspace projection, dot product, and cross product visualizer.",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#020617",
+"theme_color": "#0f172a",
+"icons": [
+{
+"src": "icon-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any maskable"
+},
+{
 "src": "icon-512.png",
 "sizes": "512x512",
 "type": "image/png",
@@ -27,5 +27,5 @@
 "type": "image/svg+xml",
 "purpose": "any"
 }
-  ]
+]
 }
