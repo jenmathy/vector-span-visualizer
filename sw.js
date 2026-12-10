@@ -1,5 +1,5 @@
 const CACHE_NAME = 'vector-span-lab-v2';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
