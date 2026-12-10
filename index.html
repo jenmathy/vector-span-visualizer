@@ -231,6 +231,14 @@
             <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
             <span class="font-mono text-cyan-300">u × v (Cross)</span>
           </div>
+          <div id="legend-gs" class="hidden items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-teal-400 inline-block"></span>
+            <span class="font-mono text-teal-300">e₁, e₂, e₃ (Orthonormal)</span>
+          </div>
+          <div id="legend-eigen" class="hidden items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-fuchsia-400 inline-block"></span>
+            <span class="font-mono text-fuchsia-300">Eigenvectors (Av = λv)</span>
+          </div>
         </div>
 
         <!-- Subtle Controls Tip -->
@@ -506,6 +514,105 @@
           </div>
         </section>
 
+        <!-- Section 6: Gram-Schmidt Orthogonalization -->
+        <section class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                Gram-Schmidt Orthogonalization
+              </h2>
+              <p class="text-[11px] text-slate-400">Construct orthogonal <span class="font-mono">uₖ</span> &amp; orthonormal <span class="font-mono">eₖ</span> basis</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-teal-500/10 border border-teal-500/30 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-teal-300 hover:bg-teal-500/20 transition">
+              <input type="checkbox" id="toggle-gs-vectors" onchange="toggleGramSchmidtOverlay(this.checked)" class="accent-teal-400 rounded cursor-pointer" />
+              <span>Plot <span class="font-mono">eₖ</span> Basis</span>
+            </label>
+          </div>
+
+          <div id="gs-steps-container" class="space-y-2 font-mono text-xs">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- Section 7: Matrix Transformations & Eigenvalues / Eigenvectors -->
+        <section class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+                Matrix A, Transformations &amp; Eigenvalues
+              </h2>
+              <p class="text-[11px] text-slate-400">Linear map <span class="font-mono">T(x) = Ax</span>, morph slider &amp; eigenpairs</p>
+            </div>
+            <button onclick="loadSpanVectorsIntoMatrix()" class="px-2.5 py-1.5 text-[11px] font-medium rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition" title="Populate columns of A from v₁, v₂ (, v₃)">
+              Columns ← S
+            </button>
+          </div>
+
+          <!-- Quick Matrix Presets -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyMatrixPreset('identity')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Identity I</button>
+            <button onclick="applyMatrixPreset('scale_stretch')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Stretch (2, 0.5)</button>
+            <button onclick="applyMatrixPreset('shear')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Shear</button>
+            <button onclick="applyMatrixPreset('rotation')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Rotate 45°</button>
+            <button onclick="applyMatrixPreset('reflection')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Reflect</button>
+            <button onclick="applyMatrixPreset('symmetric')" class="px-2 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-indigo-500/20 text-slate-300 border border-slate-800 transition">Symmetric</button>
+          </div>
+
+          <!-- Matrix A Grid Inputs -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-200">Matrix <span id="matrix-dim-label" class="font-mono text-indigo-300">A (3×3)</span></span>
+              <span id="matrix-det-readout" class="font-mono text-[11px] text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">det(A) = 1.00</span>
+            </div>
+            <div id="matrix-grid-inputs" class="grid grid-cols-3 gap-1.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Interactive Transformation Morph Controls -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-200">
+                <input type="checkbox" id="toggle-matrix-transform" onchange="toggleMatrixTransform(this.checked)" class="accent-indigo-500 rounded cursor-pointer" />
+                <span>Visualize <span class="font-mono text-indigo-300">T(x) = Ax</span></span>
+              </label>
+              <button onclick="animateMatrixMorph()" id="btn-animate-morph" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+                ▶ Animate Morph
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>Original Space (t = 0)</span>
+                <span id="morph-t-label" class="text-indigo-300 font-semibold">t = 1.00</span>
+                <span>Transformed Ax (t = 1)</span>
+              </div>
+              <input id="slider-matrix-t" type="range" min="0" max="1" step="0.01" value="1" oninput="updateMatrixMorphT(this.value)" class="w-full" />
+            </div>
+
+            <div id="matrix-transformed-b-readout" class="font-mono text-[11px] text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-lg px-2.5 py-1.5">
+              T(b) = A·b = (2, 2, 2)
+            </div>
+          </div>
+
+          <!-- Eigenvalues & Eigenvectors Panel -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">Eigenvalues (<span class="font-mono text-fuchsia-300">λ</span>) &amp; Eigenvectors (<span class="font-mono text-fuchsia-300">Av = λv</span>)</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-fuchsia-500/10 border border-fuchsia-500/30 px-2 py-1 rounded-lg text-[11px] font-medium text-fuchsia-300 hover:bg-fuchsia-500/20 transition">
+                <input type="checkbox" id="toggle-eigenvectors" onchange="toggleEigenvectorsOverlay(this.checked)" class="accent-fuchsia-400 rounded cursor-pointer" />
+                <span>Plot Eigen</span>
+              </label>
+            </div>
+
+            <div id="eigen-results-container" class="space-y-2 font-mono text-xs">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
       </div>
     </aside>
   </div>
@@ -730,7 +837,18 @@
       opV: '1', // '0', '1', '2', or 'b'
       showCross: false,
       showUnitVectors: false,
+      showGramSchmidt: false,
+      showMatrixTransform: false,
+      matrixMorphT: 1.0,
+      showEigenvectors: false,
+      matrix: [
+        [2, 1, 0],
+        [1, 2, 0],
+        [0, 0, 1.5],
+      ],
     };
+
+    let morphAnimFrameId = null;
 
     const PRESETS_3D = [
       {
@@ -1109,6 +1227,284 @@
         x[i] = Math.abs(M[i][i]) > 1e-10 ? sum / M[i][i] : 0;
       }
       return x;
+    }
+
+    /**
+     * ============================================================================
+     * GRAM-SCHMIDT, MATRIX TRANSFORMATIONS & EIGENVALUE/EIGENVECTOR ENGINE
+     * ============================================================================
+     */
+
+    /**
+     * Computes full step-by-step Modified Gram-Schmidt orthogonalization (u_k)
+     * and normalization (e_k = u_k / ||u_k||) for active spanning vectors.
+     */
+    function computeGramSchmidtSteps() {
+      const vectors = getActiveVectors();
+      const steps = [];
+      const orthoList = [];
+      const orthonormalList = [];
+
+      for (let i = 0; i < vectors.length; i++) {
+        const v = [...vectors[i]];
+        let u = [...v];
+        const projections = [];
+
+        for (let j = 0; j < orthoList.length; j++) {
+          const prevU = orthoList[j];
+          const denom = vecDot(prevU, prevU);
+          if (denom > EPS) {
+            const coeff = vecDot(v, prevU) / denom;
+            u = vecSub(u, vecScale(prevU, coeff));
+            projections.push({ index: j + 1, coeff });
+          }
+        }
+
+        const normU = vecNorm(u);
+        const independent = normU > 1e-4;
+        const e = independent ? vecScale(u, 1 / normU) : [0, 0, 0];
+
+        if (independent) {
+          orthoList.push(u);
+          orthonormalList.push(e);
+        }
+
+        steps.push({
+          stepNum: i + 1,
+          sourceName: VECTOR_COLORS[i].name,
+          v,
+          u,
+          e,
+          normU,
+          independent,
+          projections,
+        });
+      }
+
+      return { steps, orthoList, orthonormalList };
+    }
+
+    /**
+     * Multiplies 3x3 matrix M by 3D vector x
+     */
+    function matVecMul(M, x) {
+      return [
+        M[0][0] * x[0] + M[0][1] * x[1] + M[0][2] * x[2],
+        M[1][0] * x[0] + M[1][1] * x[1] + M[1][2] * x[2],
+        M[2][0] * x[0] + M[2][1] * x[1] + M[2][2] * x[2],
+      ];
+    }
+
+    /**
+     * Returns effective matrix A (in 2D mode, uses top-left 2x2 block padded with z-identity)
+     */
+    function getEffectiveMatrix() {
+      const M = state.matrix;
+      if (state.dim === 2) {
+        return [
+          [M[0][0], M[0][1], 0],
+          [M[1][0], M[1][1], 0],
+          [0, 0, 1],
+        ];
+      }
+      return [
+        [M[0][0], M[0][1], M[0][2]],
+        [M[1][0], M[1][1], M[1][2]],
+        [M[2][0], M[2][1], M[2][2]],
+      ];
+    }
+
+    /**
+     * Interpolates M(t) = (1 - t) I + t A for smooth animation
+     */
+    function getInterpolatedMatrix(t) {
+      const A = getEffectiveMatrix();
+      return [
+        [(1 - t) + t * A[0][0], t * A[0][1], t * A[0][2]],
+        [t * A[1][0], (1 - t) + t * A[1][1], t * A[1][2]],
+        [t * A[2][0], t * A[2][1], (1 - t) + t * A[2][2]],
+      ];
+    }
+
+    function computeMatrixDeterminant(A) {
+      if (state.dim === 2) {
+        return A[0][0] * A[1][1] - A[0][1] * A[1][0];
+      }
+      return (
+        A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) -
+        A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) +
+        A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0])
+      );
+    }
+
+    /**
+     * Finds nullspace basis vector(s) of a 3x3 matrix B = A - lambda I via RREF
+     */
+    function findNullspaceBasis3x3(B) {
+      const M = B.map((row) => [...row]);
+      const rows = 3;
+      const cols = 3;
+      let r = 0;
+      const pivotCols = [];
+
+      for (let c = 0; c < cols && r < rows; c++) {
+        let pivot = r;
+        for (let i = r + 1; i < rows; i++) {
+          if (Math.abs(M[i][c]) > Math.abs(M[pivot][c])) pivot = i;
+        }
+        if (Math.abs(M[pivot][c]) < 1e-5) continue;
+
+        [M[r], M[pivot]] = [M[pivot], M[r]];
+        const div = M[r][c];
+        for (let j = c; j < cols; j++) M[r][j] /= div;
+
+        for (let i = 0; i < rows; i++) {
+          if (i !== r && Math.abs(M[i][c]) > 1e-8) {
+            const factor = M[i][c];
+            for (let j = c; j < cols; j++) M[i][j] -= factor * M[r][j];
+          }
+        }
+        pivotCols.push(c);
+        r++;
+      }
+
+      const freeCols = [0, 1, 2].filter((c) => !pivotCols.includes(c));
+      if (freeCols.length === 0) {
+        // Fallback: pick column with smallest singular response
+        return [[1, 0, 0]];
+      }
+
+      const basis = [];
+      for (const fc of freeCols) {
+        const vec = [0, 0, 0];
+        vec[fc] = 1;
+        for (let i = 0; i < pivotCols.length; i++) {
+          vec[pivotCols[i]] = -M[i][fc];
+        }
+        const n = vecNorm(vec);
+        if (n > EPS) {
+          // Prefer positive leading non-zero entry for clean display
+          const normalized = vecScale(vec, 1 / n);
+          const firstNonZero = normalized.find((val) => Math.abs(val) > 1e-4) || 1;
+          basis.push(firstNonZero < 0 ? vecScale(normalized, -1) : normalized);
+        }
+      }
+      return basis;
+    }
+
+    /**
+     * Exact analytical solver for 2x2 and 3x3 real & complex eigenvalues + real eigenvectors
+     */
+    function computeEigenSystem() {
+      const A = getEffectiveMatrix();
+
+      if (state.dim === 2) {
+        const a = A[0][0];
+        const b = A[0][1];
+        const c = A[1][0];
+        const d = A[1][1];
+        const trace = a + d;
+        const det = a * d - b * c;
+        const disc = trace * trace - 4 * det;
+
+        if (disc < -1e-6) {
+          const realPart = trace / 2;
+          const imagPart = Math.sqrt(-disc) / 2;
+          return {
+            eigenvalues: [
+              { real: realPart, imag: imagPart, isReal: false },
+              { real: realPart, imag: -imagPart, isReal: false },
+            ],
+            realPairs: [],
+          };
+        }
+
+        const sqrtDisc = Math.sqrt(Math.max(0, disc));
+        const l1 = (trace + sqrtDisc) / 2;
+        const l2 = (trace - sqrtDisc) / 2;
+        const rawLambdas = Math.abs(l1 - l2) < 1e-5 ? [l1] : [l1, l2];
+
+        const realPairs = [];
+        for (const lam of rawLambdas) {
+          const B = [
+            [a - lam, b, 0],
+            [c, d - lam, 0],
+            [0, 0, 1],
+          ];
+          const vecs = findNullspaceBasis3x3(B);
+          for (const v of vecs) {
+            realPairs.push({ lambda: lam, vec: [v[0], v[1], 0] });
+          }
+        }
+
+        return {
+          eigenvalues: rawLambdas.map((lam) => ({ real: lam, imag: 0, isReal: true })),
+          realPairs,
+        };
+      }
+
+      // 3x3 Characteristic Polynomial: -λ³ + c2 λ² + c1 λ + c0 = 0
+      const tr = A[0][0] + A[1][1] + A[2][2];
+      const m00 = A[1][1] * A[2][2] - A[1][2] * A[2][1];
+      const m11 = A[0][0] * A[2][2] - A[0][2] * A[2][0];
+      const m22 = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+      const sumMinors = m00 + m11 + m22;
+      const det = computeMatrixDeterminant(A);
+
+      // Solve λ³ - tr·λ² + sumMinors·λ - det = 0 via depressed cubic
+      const p = sumMinors - (tr * tr) / 3;
+      const q = (-2 * tr * tr * tr) / 27 + (tr * sumMinors) / 3 - det;
+      const delta = (q * q) / 4 + (p * p * p) / 27;
+
+      const eigenvalues = [];
+      const realLambdas = [];
+
+      if (delta > 1e-7) {
+        // 1 real root and 2 complex conjugate roots
+        const sqrtD = Math.sqrt(delta);
+        const u = Math.cbrt(-q / 2 + sqrtD);
+        const v = Math.cbrt(-q / 2 - sqrtD);
+        const r1 = u + v + tr / 3;
+        const realComplex = -(u + v) / 2 + tr / 3;
+        const imagComplex = (Math.sqrt(3) / 2) * Math.abs(u - v);
+
+        realLambdas.push(r1);
+        eigenvalues.push({ real: r1, imag: 0, isReal: true });
+        eigenvalues.push({ real: realComplex, imag: imagComplex, isReal: false });
+        eigenvalues.push({ real: realComplex, imag: -imagComplex, isReal: false });
+      } else {
+        // 3 real roots (possibly repeated)
+        const r = Math.sqrt(Math.max(0, -p / 3));
+        const cosPhi = r > 1e-10 ? Math.max(-1, Math.min(1, -q / (2 * r * r * r))) : 1;
+        const phi = Math.acos(cosPhi);
+        const roots = [
+          2 * r * Math.cos(phi / 3) + tr / 3,
+          2 * r * Math.cos((phi + 2 * Math.PI) / 3) + tr / 3,
+          2 * r * Math.cos((phi + 4 * Math.PI) / 3) + tr / 3,
+        ].sort((x, y) => y - x);
+
+        for (const root of roots) {
+          eigenvalues.push({ real: root, imag: 0, isReal: true });
+          if (!realLambdas.some((existing) => Math.abs(existing - root) < 1e-4)) {
+            realLambdas.push(root);
+          }
+        }
+      }
+
+      const realPairs = [];
+      for (const lam of realLambdas) {
+        const B = [
+          [A[0][0] - lam, A[0][1], A[0][2]],
+          [A[1][0], A[1][1] - lam, A[1][2]],
+          [A[2][0], A[2][1], A[2][2] - lam],
+        ];
+        const vecs = findNullspaceBasis3x3(B);
+        for (const v of vecs) {
+          realPairs.push({ lambda: lam, vec: v });
+        }
+      }
+
+      return { eigenvalues, realPairs };
     }
 
     /**
@@ -1649,6 +2045,123 @@
         projLabel.position.copy(tipP).add(new THREE.Vector3(0.25, -0.32, 0.25));
         worldGroup.add(projLabel);
       }
+
+      // 7. Optional Gram-Schmidt Orthonormal Basis (e1, e2, e3) Overlay
+      if (state.showGramSchmidt) {
+        const gs = computeGramSchmidtSteps();
+        gs.orthonormalList.forEach((eVec, idx) => {
+          const eArrow = createVectorArrow(eVec, 0x2dd4bf, `e${idx + 1}`, '#2dd4bf', 0.048);
+          worldGroup.add(eArrow);
+        });
+      }
+
+      // 8. Optional Matrix Transformation T(x) = M(t)x Overlay
+      if (state.showMatrixTransform) {
+        const Mt = getInterpolatedMatrix(state.matrixMorphT);
+
+        if (state.dim === 2) {
+          // Draw transformed 2D grid lines & unit square
+          const gExt = 4;
+          const gridMat = new THREE.LineBasicMaterial({
+            color: 0x818cf8,
+            transparent: true,
+            opacity: 0.32,
+          });
+          for (let k = -gExt; k <= gExt; k++) {
+            const pA = matVecMul(Mt, [-gExt, k, 0]);
+            const pB = matVecMul(Mt, [gExt, k, 0]);
+            worldGroup.add(
+              new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...pA), new THREE.Vector3(...pB)]),
+                gridMat
+              )
+            );
+            const pC = matVecMul(Mt, [k, -gExt, 0]);
+            const pD = matVecMul(Mt, [k, gExt, 0]);
+            worldGroup.add(
+              new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...pC), new THREE.Vector3(...pD)]),
+                gridMat
+              )
+            );
+          }
+
+          // Highlight transformed unit square [0,1]^2
+          const o = new THREE.Vector3(0, 0, 0.02);
+          const c1 = new THREE.Vector3(...matVecMul(Mt, [1, 0, 0])).setZ(0.02);
+          const c2 = new THREE.Vector3(...matVecMul(Mt, [0, 1, 0])).setZ(0.02);
+          const c12 = new THREE.Vector3(...matVecMul(Mt, [1, 1, 0])).setZ(0.02);
+          const sqGeo = new THREE.BufferGeometry().setFromPoints([o, c1, c12, c2, o]);
+          worldGroup.add(
+            new THREE.Line(sqGeo, new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.9 }))
+          );
+        } else {
+          // Draw transformed 3D unit cube wireframe
+          const corners = [
+            [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1],
+            [1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1],
+          ].map((pt) => new THREE.Vector3(...matVecMul(Mt, pt)));
+
+          const cubeEdges = [
+            [0, 1], [0, 2], [0, 3],
+            [1, 4], [1, 5], [2, 4], [2, 6], [3, 5], [3, 6],
+            [4, 7], [5, 7], [6, 7],
+          ];
+          const cubeMat = new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.75 });
+          cubeEdges.forEach(([i, j]) => {
+            worldGroup.add(
+              new THREE.Line(new THREE.BufferGeometry().setFromPoints([corners[i], corners[j]]), cubeMat)
+            );
+          });
+        }
+
+        // Draw transformed spanning vectors T(v_i) and transformed target T(b)
+        vectors.forEach((vec, idx) => {
+          const tv = matVecMul(Mt, vec);
+          const meta = VECTOR_COLORS[idx];
+          const tArrow = createVectorArrow(tv, 0x818cf8, `T(${meta.name})`, '#a5b4fc', 0.044);
+          worldGroup.add(tArrow);
+        });
+
+        if (state.showTarget) {
+          const tb = matVecMul(Mt, b);
+          const tbArrow = createVectorArrow(tb, 0xf472b6, 'T(b)', '#f472b6', 0.056);
+          worldGroup.add(tbArrow);
+        }
+      }
+
+      // 9. Optional Eigenvectors & Invariant Eigenspace Lines Overlay
+      if (state.showEigenvectors) {
+        const eigen = computeEigenSystem();
+        eigen.realPairs.forEach((pair, idx) => {
+          const v = new THREE.Vector3(...pair.vec);
+          const p1 = v.clone().multiplyScalar(-9);
+          const p2 = v.clone().multiplyScalar(9);
+
+          // Invariant eigenspace line
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+          const lineMat = new THREE.LineDashedMaterial({
+            color: 0xe879f9,
+            dashSize: 0.25,
+            gapSize: 0.15,
+            transparent: true,
+            opacity: 0.65,
+          });
+          const eigLine = new THREE.Line(lineGeo, lineMat);
+          eigLine.computeLineDistances();
+          worldGroup.add(eigLine);
+
+          // Unit eigenvector arrow
+          const eigArrow = createVectorArrow(
+            pair.vec,
+            0xe879f9,
+            `λ${idx + 1}=${formatNum(pair.lambda)}`,
+            '#f0abfc',
+            0.052
+          );
+          worldGroup.add(eigArrow);
+        });
+      }
     }
 
     /**
@@ -1708,6 +2221,7 @@
       setCameraPreset('iso');
       renderPresets();
       renderControls();
+      renderMatrixInputs();
       recomputeAndRender();
       if (!skipToast) showToast(`Switched to ${dim}D (ℝ${dim === 2 ? '²' : '³'}) mode`);
     }
@@ -1718,6 +2232,248 @@
       if (state.opV === '2' && count < 3) state.opV = count >= 2 ? '1' : '0';
       renderControls();
       recomputeAndRender();
+    }
+
+    function toggleGramSchmidtOverlay(checked) {
+      state.showGramSchmidt = Boolean(checked);
+      const leg = document.getElementById('legend-gs');
+      if (leg) {
+        leg.classList.toggle('hidden', !state.showGramSchmidt);
+        leg.classList.toggle('flex', state.showGramSchmidt);
+      }
+      recomputeAndRender();
+    }
+
+    function toggleMatrixTransform(checked) {
+      state.showMatrixTransform = Boolean(checked);
+      recomputeAndRender();
+    }
+
+    function updateMatrixMorphT(val) {
+      state.matrixMorphT = parseFloat(val);
+      const label = document.getElementById('morph-t-label');
+      if (label) label.textContent = `t = ${state.matrixMorphT.toFixed(2)}`;
+      if (!state.showMatrixTransform) {
+        state.showMatrixTransform = true;
+        const chk = document.getElementById('toggle-matrix-transform');
+        if (chk) chk.checked = true;
+      }
+      recomputeAndRender();
+    }
+
+    function animateMatrixMorph() {
+      if (morphAnimFrameId) cancelAnimationFrame(morphAnimFrameId);
+      state.showMatrixTransform = true;
+      const chk = document.getElementById('toggle-matrix-transform');
+      if (chk) chk.checked = true;
+
+      const startTime = performance.now();
+      const duration = 1400;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        // Smooth easeInOutCubic
+        const eased = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        state.matrixMorphT = eased;
+        const slider = document.getElementById('slider-matrix-t');
+        const label = document.getElementById('morph-t-label');
+        if (slider) slider.value = eased.toFixed(2);
+        if (label) label.textContent = `t = ${eased.toFixed(2)}`;
+        recomputeAndRender();
+
+        if (progress < 1) {
+          morphAnimFrameId = requestAnimationFrame(step);
+        } else {
+          morphAnimFrameId = null;
+        }
+      }
+
+      morphAnimFrameId = requestAnimationFrame(step);
+    }
+
+    function toggleEigenvectorsOverlay(checked) {
+      state.showEigenvectors = Boolean(checked);
+      const leg = document.getElementById('legend-eigen');
+      if (leg) {
+        leg.classList.toggle('hidden', !state.showEigenvectors);
+        leg.classList.toggle('flex', state.showEigenvectors);
+      }
+      recomputeAndRender();
+    }
+
+    function updateMatrixEntry(r, c, rawVal) {
+      const val = parseFloat(rawVal);
+      if (!Number.isFinite(val)) return;
+      state.matrix[r][c] = val;
+      recomputeAndRender();
+    }
+
+    function loadSpanVectorsIntoMatrix() {
+      const active = getActiveVectors();
+      for (let c = 0; c < 3; c++) {
+        const colVec = active[c] || (c === 2 ? [0, 0, 1] : [0, 0, 0]);
+        state.matrix[0][c] = colVec[0];
+        state.matrix[1][c] = colVec[1];
+        state.matrix[2][c] = colVec[2];
+      }
+      renderMatrixInputs();
+      recomputeAndRender();
+      showToast('Loaded spanning vectors into columns of Matrix A');
+    }
+
+    function applyMatrixPreset(type) {
+      const c45 = Number((Math.SQRT1_2).toFixed(2));
+      switch (type) {
+        case 'identity':
+          state.matrix = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+          break;
+        case 'scale_stretch':
+          state.matrix = [[2, 0, 0], [0, 0.5, 0], [0, 0, 1.5]];
+          break;
+        case 'shear':
+          state.matrix = [[1, 1, 0], [0, 1, 0], [0, 0, 1]];
+          break;
+        case 'rotation':
+          state.matrix = [[c45, -c45, 0], [c45, c45, 0], [0, 0, 1]];
+          break;
+        case 'reflection':
+          state.matrix = [[0, 1, 0], [1, 0, 0], [0, 0, 1]];
+          break;
+        case 'symmetric':
+          state.matrix = [[2, 1, 0], [1, 2, 0], [0, 0, 1.5]];
+          break;
+      }
+      state.showMatrixTransform = true;
+      const chk = document.getElementById('toggle-matrix-transform');
+      if (chk) chk.checked = true;
+      renderMatrixInputs();
+      animateMatrixMorph();
+    }
+
+    function renderMatrixInputs() {
+      const container = document.getElementById('matrix-grid-inputs');
+      const dimLabel = document.getElementById('matrix-dim-label');
+      if (!container) return;
+
+      const size = state.dim;
+      if (dimLabel) dimLabel.textContent = `A (${size}×${size})`;
+      container.className = `grid ${size === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`;
+
+      let html = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          html += `
+            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-500">a${r + 1}${c + 1}</span>
+              <input
+                type="number"
+                step="0.25"
+                value="${state.matrix[r][c]}"
+                oninput="updateMatrixEntry(${r}, ${c}, this.value)"
+                aria-label="Matrix entry row ${r + 1} column ${c + 1}"
+                class="w-14 text-right font-mono text-xs font-semibold bg-transparent text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 rounded px-1"
+              />
+            </div>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function updateGramSchmidtAndMatrixUI() {
+      // 1. Update Gram-Schmidt UI
+      const gsContainer = document.getElementById('gs-steps-container');
+      if (gsContainer) {
+        const gs = computeGramSchmidtSteps();
+        gsContainer.innerHTML = gs.steps
+          .map((s) => {
+            const projFormula =
+              s.projections.length === 0
+                ? `${s.sourceName}`
+                : `${s.sourceName} ` +
+                  s.projections
+                    .map((p) => `${p.coeff >= 0 ? '-' : '+'} ${formatNum(Math.abs(p.coeff))}u${p.index}`)
+                    .join(' ');
+
+            if (!s.independent) {
+              return `
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 space-y-1 opacity-75">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-300 font-semibold">u${s.stepNum} = ${projFormula}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Dependent (u${s.stepNum} = 0)</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400">Skipped: ${s.sourceName} is already in Span of previous vectors.</div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-200 font-semibold">u${s.stepNum} = ${projFormula}</span>
+                  <span class="text-teal-300 font-bold">${formatVec(s.u)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                  <span>e${s.stepNum} = u${s.stepNum} / ‖u${s.stepNum}‖</span>
+                  <span class="text-teal-200 font-semibold">${formatVec(s.e)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // 2. Update Matrix Determinant & Transformed b
+      const A = getEffectiveMatrix();
+      const det = computeMatrixDeterminant(A);
+      const detEl = document.getElementById('matrix-det-readout');
+      if (detEl) {
+        detEl.textContent = `det(A) = ${formatNum(det)}${Math.abs(det) < 1e-5 ? ' (Singular)' : ''}`;
+      }
+
+      const tbEl = document.getElementById('matrix-transformed-b-readout');
+      if (tbEl) {
+        const tb = matVecMul(A, getTargetVector());
+        tbEl.textContent = `T(b) = A·b = ${formatVec(tb)}`;
+      }
+
+      // 3. Update Eigenvalues & Eigenvectors Readout
+      const eigenContainer = document.getElementById('eigen-results-container');
+      if (eigenContainer) {
+        const eigen = computeEigenSystem();
+        const eigChips = eigen.eigenvalues
+          .map((ev, idx) => {
+            if (ev.isReal) {
+              return `<span class="px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">λ${idx + 1} = ${formatNum(ev.real)}</span>`;
+            }
+            const sign = ev.imag >= 0 ? '+' : '-';
+            return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">λ${idx + 1} = ${formatNum(ev.real)} ${sign} ${formatNum(Math.abs(ev.imag))}i</span>`;
+          })
+          .join(' ');
+
+        const vecRows =
+          eigen.realPairs.length === 0
+            ? `<div class="text-[11px] text-slate-400 pt-1">Complex eigenvalues only (pure rotation/spiral) — no real invariant eigenvector lines in ℝ${state.dim === 2 ? '²' : '³'}.</div>`
+            : eigen.realPairs
+                .map(
+                  (pair, idx) => `
+                  <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span class="text-fuchsia-300 font-semibold">λ = ${formatNum(pair.lambda)}</span>
+                    <span class="text-slate-200">v${idx + 1} = ${formatVec(pair.vec)}</span>
+                  </div>
+                `
+                )
+                .join('');
+
+        eigenContainer.innerHTML = `
+          <div class="flex flex-wrap gap-1.5">${eigChips}</div>
+          <div class="space-y-1 pt-1">${vecRows}</div>
+        `;
+      }
     }
 
     function toggleOverlayOption(key, val) {
@@ -2243,6 +2999,7 @@
       const analysis = analyzeSpanAndTarget();
       updateMathReadout(analysis);
       updateVectorOperationsUI();
+      updateGramSchmidtAndMatrixUI();
       updateVisualization(analysis);
     }
 
