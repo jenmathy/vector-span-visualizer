@@ -243,7 +243,7 @@
 
         <!-- Subtle Controls Tip -->
         <div class="hidden md:block bg-white/75 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 px-3 py-1.5 rounded-xl text-[11px] text-slate-500 dark:text-slate-400">
-          <span id="controls-hint">Drag to orbit • Scroll to zoom • Keys: [2]/[3] Mode, [R] Reset, [T] Theme</span>
+          <span id="controls-hint">Drag or Arrow Keys to orbit • Scroll to zoom • [2]/[3] Mode, [R] Reset, [T] Theme</span>
         </div>
       </div>
     </main>
@@ -261,7 +261,7 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-              Vector Lab
+              Vector Span Lab
             </h1>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Subspace & Linear Combination Explorer</p>
           </div>
@@ -2213,7 +2213,7 @@
         btn3d.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-indigo-600 text-white shadow-sm';
         btn2d.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white';
         document.getElementById('hud-space-label').textContent = 'ℝ³ Space';
-        document.getElementById('controls-hint').textContent = 'Drag to orbit • Scroll to zoom • Keys: [2]/[3] Mode, [R] Reset, [T] Theme';
+        document.getElementById('controls-hint').textContent = 'Drag or Arrow Keys to orbit • Scroll to zoom • [2]/[3] Mode, [R] Reset, [T] Theme';
         document.getElementById('camera-controls-bar').classList.remove('hidden');
       }
 
@@ -3136,11 +3136,49 @@
 
     /**
      * ============================================================================
-     * KEYBOARD SHORTCUTS & ANIMATION LOOP
+     * KEYBOARD SHORTCUTS, ARROW-KEY CAMERA ORBITING & ANIMATION LOOP
      * ============================================================================
      */
+    const activeArrowKeys = {
+      ArrowLeft: false,
+      ArrowRight: false,
+      ArrowUp: false,
+      ArrowDown: false,
+    };
+
+    /**
+     * Orbits the Three.js camera smoothly around controls.target using spherical coordinates
+     */
+    function orbitCameraByAngles(deltaAzimuth, deltaPolar) {
+      if (!camera || !controls || state.dim === 2) return;
+
+      const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
+      const spherical = new THREE.Spherical().setFromVector3(offset);
+
+      spherical.theta += deltaAzimuth;
+      spherical.phi += deltaPolar;
+
+      // Clamp polar angle away from exact poles (0 and PI) to prevent gimbal flip
+      const minPolar = 0.06;
+      const maxPolar = Math.PI - 0.06;
+      spherical.phi = Math.max(minPolar, Math.min(maxPolar, spherical.phi));
+      spherical.makeSafe();
+
+      offset.setFromSpherical(spherical);
+      camera.position.copy(controls.target).add(offset);
+      camera.lookAt(controls.target);
+      controls.update();
+    }
+
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+      if (e.key in activeArrowKeys) {
+        e.preventDefault();
+        activeArrowKeys[e.key] = true;
+        return;
+      }
+
       const key = e.key.toLowerCase();
       if (key === '2') setDimensionMode(2);
       else if (key === '3') setDimensionMode(3);
@@ -3152,8 +3190,35 @@
       }
     });
 
+    window.addEventListener('keyup', (e) => {
+      if (e.key in activeArrowKeys) {
+        activeArrowKeys[e.key] = false;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      activeArrowKeys.ArrowLeft = false;
+      activeArrowKeys.ArrowRight = false;
+      activeArrowKeys.ArrowUp = false;
+      activeArrowKeys.ArrowDown = false;
+    });
+
     function animate() {
       requestAnimationFrame(animate);
+
+      // Smooth continuous arrow-key orbiting at ~60fps
+      const orbitSpeed = 0.032;
+      let dTheta = 0;
+      let dPhi = 0;
+      if (activeArrowKeys.ArrowLeft) dTheta -= orbitSpeed;
+      if (activeArrowKeys.ArrowRight) dTheta += orbitSpeed;
+      if (activeArrowKeys.ArrowUp) dPhi -= orbitSpeed;
+      if (activeArrowKeys.ArrowDown) dPhi += orbitSpeed;
+
+      if (dTheta !== 0 || dPhi !== 0) {
+        orbitCameraByAngles(dTheta, dPhi);
+      }
+
       if (controls) controls.update();
       if (renderer && scene && camera) {
         renderer.render(scene, camera);
