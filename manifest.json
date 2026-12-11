@@ -8,6 +8,11 @@
 "orientation": "any",
 "background_color": "#020617",
 "theme_color": "#0f172a",
+  "lang":"en",
+  "dir":"auto",
+  "categories":[
+  "education"
+  ]
 "icons": [
 {
 "src": "icon-192.png",
@@ -70,10 +75,6 @@
     "type": "image/jpg",
     "platform": "wide",
   }
-],
-  "lang":"en",
-  "dir":"auto",
-  "categories":[
-  "education"
-  ]
+]
+
 }
