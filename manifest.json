@@ -33,43 +33,43 @@
 "src": "screenshot1.jpg",
 "sizes": "1818x962",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot2.jpg",
 "sizes": "1830x944",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot3.jpg",
 "sizes": "1830x948",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot4.jpg",
 "sizes": "1334x688",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot5.jpg",
 "sizes": "1554x562",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot6.jpg",
 "sizes": "1518x678",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 },
 {
 "src": "screenshot7.jpg",
 "sizes": "1438x740",
 "type": "image/jpeg",
-"platform": "wide",
+"platform": "wide"
 }
 ]
 }
