@@ -4,19 +4,49 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vector Span Visualizer — Interactive 2D & 3D Linear Algebra Explorer</title>
-  <meta name="description" content="Explore linear combinations, vector spans, subspaces, rank, and orthogonal projections in real time with an interactive 2D (ℝ²) and 3D (ℝ³) visualization studio." />
+  <meta name="description" content="Interactive 2D and 3D vector span visualizer for exploring spanning sets, linear combinations, interactive vectors, subspace projections, Gram-Schmidt orthogonalization, eigenvalues, and matrix transformations." />
+  <meta name="keywords" content="vector span, interactive vectors, spanning, visualizing vector span, vector span visualizer, linear combinations, subspace visualizer, 3D linear algebra, orthogonal projection, Gram-Schmidt, eigenvalues, eigenvectors, matrix transformations" />
+  <meta name="author" content="Vector Span Lab" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <link rel="canonical" href="https://jenmathy.github.io/vector-span-visualizer/" />
   <meta name="theme-color" content="#0f172a" />
 
   <!-- Open Graph / Social Link Preview Meta Tags -->
-  <meta property="og:title" content="Vector Span Visualizer — Interactive 2D & 3D Linear Algebra Explorer" />
-  <meta property="og:description" content="Visualize the span of 1 to 3 vectors in ℝ² and ℝ³, test whether target vectors lie inside the subspace, and inspect orthogonal projections in real time." />
+  <meta property="og:title" content="Vector Span Visualizer — Interactive Vectors & Visualizing Vector Span" />
+  <meta property="og:description" content="Explore interactive vectors and visualize vector span in 2D (ℝ²) and 3D (ℝ³). Test spanning sets, linear combinations, orthogonal projections, Gram-Schmidt, and eigenvalues in real time." />
+  <meta property="og:url" content="https://jenmathy.github.io/vector-span-visualizer/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vector Span Lab" />
+  <meta property="og:image" content="https://jenmathy.github.io/vector-span-visualizer/screenshot1.jpg" />
 
   <!-- Twitter / X Card Meta Tags -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Vector Span Visualizer — 2D & 3D Linear Algebra Explorer" />
-  <meta name="twitter:description" content="Interactive 2D & 3D subspace visualizer for testing vector membership, linear combinations, and orthogonal projections." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vector Span Visualizer — Interactive 2D & 3D Linear Algebra Explorer" />
+  <meta name="twitter:description" content="Interactive 2D & 3D subspace visualizer for visualizing vector span, testing vector membership, linear combinations, and orthogonal projections." />
+  <meta name="twitter:image" content="https://jenmathy.github.io/vector-span-visualizer/screenshot1.jpg" />
+
+  <!-- Structured Data (JSON-LD) for Google & Bing Rich Educational Search Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Vector Span Visualizer — Vector Span Lab",
+    "alternateName": ["Vector Span Lab", "Interactive Vector Span Visualizer"],
+    "url": "https://jenmathy.github.io/vector-span-visualizer/",
+    "description": "An interactive 2D and 3D linear algebra web application for visualizing vector span, spanning sets, interactive vectors, linear combinations, orthogonal projections, Gram-Schmidt orthogonalization, matrix transformations, and eigenvalues.",
+    "applicationCategory": "EducationalApplication",
+    "educationalUse": "Interactive Mathematics & Linear Algebra Visualization",
+    "learningResourceType": "Interactive Simulation",
+    "keywords": "vector span, interactive vectors, spanning, visualizing vector span, linear algebra, subspace, linear combinations",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript and WebGL",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
 
   <!-- Progressive Web App (PWA) & Mobile Native App Meta Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -127,7 +157,7 @@
     <!-- Interactive 2D/3D Visualization Viewport -->
     <main class="relative flex-1 h-[54vh] sm:h-[60vh] lg:h-full bg-slate-100 dark:bg-slate-950 order-1 lg:order-2 flex flex-col transition-colors duration-200">
       <!-- Three.js Canvas Mount -->
-      <div id="canvas-container" class="relative w-full h-full cursor-grab active:cursor-grabbing"></div>
+      <div id="canvas-container" class="relative w-full h-full cursor-grab active:cursor-grabbing" role="img" aria-label="Interactive 2D and 3D vector span visualization canvas"></div>
 
       <!-- Top-Left Floating HUD: Space Mode & Geometric Span Classification -->
       <div class="absolute top-4 left-4 right-4 sm:right-auto pointer-events-none flex flex-col gap-2 z-10">
@@ -252,7 +282,7 @@
     <aside id="sidebar-panel" class="w-full lg:w-[440px] xl:w-[470px] lg:h-full bg-white dark:bg-slate-900/95 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col order-2 lg:order-1 z-20 shadow-2xl transition-colors duration-200">
       
       <!-- Header & Dimension Mode Toggle -->
-      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-3 bg-white dark:bg-slate-900/90">
+      <header class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between gap-3 bg-white dark:bg-slate-900/90">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -261,9 +291,9 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-              Vector Span Lab
+              Vector Span Visualizer
             </h1>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Subspace & Linear Combination Explorer</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Interactive Vectors &amp; Subspace Explorer</p>
           </div>
         </div>
 
@@ -285,7 +315,7 @@
             </svg>
           </button>
         </div>
-      </div>
+      </header>
 
       <!-- Scrollable Controls & Math Readout -->
       <div id="sidebar-scroll-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
@@ -612,6 +642,14 @@
             </div>
           </div>
         </section>
+
+        <!-- Section 8: Search-Engine & Accessible Educational Overview -->
+        <footer class="border-t border-slate-200 dark:border-slate-800/80 pt-3 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
+          <h2 class="font-semibold text-slate-700 dark:text-slate-300">About Visualizing Vector Span</h2>
+          <p class="leading-relaxed">
+            <strong>Vector Span Visualizer</strong> (Vector Span Lab) is a free interactive tool for <strong>visualizing vector span</strong>, exploring <strong>interactive vectors</strong>, and testing <strong>spanning</strong> sets in 2D ($\mathbb{R}^2$) and 3D ($\mathbb{R}^3$). Adjust basis generators, inspect linear combinations, calculate dot and cross products, perform Gram-Schmidt orthogonalization, and animate matrix transformations and eigenvectors.
+          </p>
+        </footer>
 
       </div>
     </aside>
@@ -958,19 +996,13 @@
       }, 2800);
     }
 
-    /**
-     * Parses URL query parameters (?mode=3d&n=2&v1=2,0,1&v2=0,2,1&b=2,2,2&path=1&cell=0)
-     * and saved theme preference on startup.
-     */
     function loadInitialStateFromURLAndStorage() {
       try {
         const savedTheme = localStorage.getItem('vector_span_theme');
         if (savedTheme === 'light' || savedTheme === 'dark') {
           state.theme = savedTheme;
         }
-      } catch (e) {
-        // Ignore storage restrictions
-      }
+      } catch (e) {}
 
       const params = new URLSearchParams(window.location.search);
       const modeParam = params.get('mode');
@@ -999,9 +1031,6 @@
       if (params.has('showb')) state.showTarget = params.get('showb') !== '0';
     }
 
-    /**
-     * Syncs current state to URL query string silently and copies full URL to clipboard
-     */
     function syncStateToURL() {
       try {
         const params = new URLSearchParams();
@@ -1123,10 +1152,6 @@
       return n > EPS ? [a[0] / n, a[1] / n, a[2] / n] : [0, 0, 0];
     };
 
-    /**
-     * Computes rank via Modified Gram-Schmidt, orthogonal projection p of b onto Span(S),
-     * and solves for linear combination weights in terms of the active generator vectors.
-     */
     function analyzeSpanAndTarget() {
       const vectors = getActiveVectors();
       const b = getTargetVector();
@@ -1152,7 +1177,6 @@
 
       const rank = orthoBasis.length;
 
-      // Orthogonal projection p of b onto Span(S)
       let projection = [0, 0, 0];
       for (let j = 0; j < rank; j++) {
         const coeff = vecDot(b, orthoBasis[j]);
@@ -1163,7 +1187,6 @@
       const distance = vecNorm(residualVec);
       const inSpan = distance <= 1e-4;
 
-      // Solve normal equations (B^T B) c = B^T p for independent pivot columns
       const coeffs = new Array(k).fill(0);
       if (rank > 0) {
         const G = Array.from({ length: rank }, () => new Array(rank).fill(0));
@@ -1234,11 +1257,6 @@
      * GRAM-SCHMIDT, MATRIX TRANSFORMATIONS & EIGENVALUE/EIGENVECTOR ENGINE
      * ============================================================================
      */
-
-    /**
-     * Computes full step-by-step Modified Gram-Schmidt orthogonalization (u_k)
-     * and normalization (e_k = u_k / ||u_k||) for active spanning vectors.
-     */
     function computeGramSchmidtSteps() {
       const vectors = getActiveVectors();
       const steps = [];
@@ -1284,9 +1302,6 @@
       return { steps, orthoList, orthonormalList };
     }
 
-    /**
-     * Multiplies 3x3 matrix M by 3D vector x
-     */
     function matVecMul(M, x) {
       return [
         M[0][0] * x[0] + M[0][1] * x[1] + M[0][2] * x[2],
@@ -1295,9 +1310,6 @@
       ];
     }
 
-    /**
-     * Returns effective matrix A (in 2D mode, uses top-left 2x2 block padded with z-identity)
-     */
     function getEffectiveMatrix() {
       const M = state.matrix;
       if (state.dim === 2) {
@@ -1314,9 +1326,6 @@
       ];
     }
 
-    /**
-     * Interpolates M(t) = (1 - t) I + t A for smooth animation
-     */
     function getInterpolatedMatrix(t) {
       const A = getEffectiveMatrix();
       return [
@@ -1337,9 +1346,6 @@
       );
     }
 
-    /**
-     * Finds nullspace basis vector(s) of a 3x3 matrix B = A - lambda I via RREF
-     */
     function findNullspaceBasis3x3(B) {
       const M = B.map((row) => [...row]);
       const rows = 3;
@@ -1370,7 +1376,6 @@
 
       const freeCols = [0, 1, 2].filter((c) => !pivotCols.includes(c));
       if (freeCols.length === 0) {
-        // Fallback: pick column with smallest singular response
         return [[1, 0, 0]];
       }
 
@@ -1383,7 +1388,6 @@
         }
         const n = vecNorm(vec);
         if (n > EPS) {
-          // Prefer positive leading non-zero entry for clean display
           const normalized = vecScale(vec, 1 / n);
           const firstNonZero = normalized.find((val) => Math.abs(val) > 1e-4) || 1;
           basis.push(firstNonZero < 0 ? vecScale(normalized, -1) : normalized);
@@ -1392,9 +1396,6 @@
       return basis;
     }
 
-    /**
-     * Exact analytical solver for 2x2 and 3x3 real & complex eigenvalues + real eigenvectors
-     */
     function computeEigenSystem() {
       const A = getEffectiveMatrix();
 
@@ -1443,7 +1444,6 @@
         };
       }
 
-      // 3x3 Characteristic Polynomial: -λ³ + c2 λ² + c1 λ + c0 = 0
       const tr = A[0][0] + A[1][1] + A[2][2];
       const m00 = A[1][1] * A[2][2] - A[1][2] * A[2][1];
       const m11 = A[0][0] * A[2][2] - A[0][2] * A[2][0];
@@ -1451,7 +1451,6 @@
       const sumMinors = m00 + m11 + m22;
       const det = computeMatrixDeterminant(A);
 
-      // Solve λ³ - tr·λ² + sumMinors·λ - det = 0 via depressed cubic
       const p = sumMinors - (tr * tr) / 3;
       const q = (-2 * tr * tr * tr) / 27 + (tr * sumMinors) / 3 - det;
       const delta = (q * q) / 4 + (p * p * p) / 27;
@@ -1460,7 +1459,6 @@
       const realLambdas = [];
 
       if (delta > 1e-7) {
-        // 1 real root and 2 complex conjugate roots
         const sqrtD = Math.sqrt(delta);
         const u = Math.cbrt(-q / 2 + sqrtD);
         const v = Math.cbrt(-q / 2 - sqrtD);
@@ -1473,7 +1471,6 @@
         eigenvalues.push({ real: realComplex, imag: imagComplex, isReal: false });
         eigenvalues.push({ real: realComplex, imag: -imagComplex, isReal: false });
       } else {
-        // 3 real roots (possibly repeated)
         const r = Math.sqrt(Math.max(0, -p / 3));
         const cosPhi = r > 1e-10 ? Math.max(-1, Math.min(1, -q / (2 * r * r * r))) : 1;
         const phi = Math.acos(cosPhi);
@@ -1724,10 +1721,6 @@
       return group;
     }
 
-    /**
-     * Renders the subspace geometry, spanning vectors, optional unit parallelogram/parallelepiped,
-     * tip-to-tail scaled component path, target vector b, and right-angle orthogonal projection.
-     */
     function updateVisualization(analysis) {
       while (worldGroup.children.length > 0) {
         worldGroup.remove(worldGroup.children[0]);
@@ -1885,7 +1878,7 @@
         worldGroup.add(arrow);
       });
 
-      // 4. Optional Tip-to-Tail Linear Combination Guide (c1*v1 + c2*v2 + c3*v3)
+      // 4. Optional Tip-to-Tail Linear Combination Guide
       if (state.showCombinationPath && state.showTarget && inSpan && rank > 0) {
         let cursor = new THREE.Vector3(0, 0, 0);
         for (let i = 0; i < state.numVectors; i++) {
@@ -1930,7 +1923,7 @@
         worldGroup.add(targetArrow);
       }
 
-      // 5b. Optional Unit Vectors (v̂ = v / ||v||) Overlay
+      // 5b. Optional Unit Vectors Overlay
       if (state.showUnitVectors) {
         vectors.forEach((vec, idx) => {
           const n = vecNorm(vec);
@@ -1959,7 +1952,7 @@
         }
       }
 
-      // 5c. Optional Cross Product Vector (u × v) Overlay
+      // 5c. Optional Cross Product Vector Overlay
       if (state.showCross) {
         const uInfo = getOperandVector(state.opU);
         const vInfo = getOperandVector(state.opV);
@@ -1968,7 +1961,6 @@
         const crossArrow = createVectorArrow(crossVec, 0x22d3ee, crossLabel, '#22d3ee', 0.062);
         worldGroup.add(crossArrow);
 
-        // Draw subtle right-angle perpendicularity markers between u×v and u, v when non-zero
         const cNorm = vecNorm(crossVec);
         const uNorm = vecNorm(uInfo.vec);
         const vNorm = vecNorm(vInfo.vec);
@@ -1978,7 +1970,6 @@
           const vDir = vecNormalize(vInfo.vec);
           const s = 0.32;
 
-          // Right-angle corner with u
           const pU1 = vecScale(uDir, s);
           const pU2 = vecAdd(pU1, vecScale(cDir, s));
           const pU3 = vecScale(cDir, s);
@@ -1990,7 +1981,6 @@
           const cornerMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.7 });
           worldGroup.add(new THREE.Line(cornerUGeo, cornerMat));
 
-          // Right-angle corner with v
           const pV1 = vecScale(vDir, s);
           const pV2 = vecAdd(pV1, vecScale(cDir, s));
           const cornerVGeo = new THREE.BufferGeometry().setFromPoints([
@@ -2002,7 +1992,7 @@
         }
       }
 
-      // 6. If NOT in span, draw dashed perpendicular drop-line from tip of b to projection p on the span!
+      // 6. Orthogonal Projection Drop-Line when NOT in span
       if (state.showTarget && !inSpan && distance > EPS) {
         const tipB = new THREE.Vector3(...b);
         const tipP = new THREE.Vector3(...projection);
@@ -2017,14 +2007,12 @@
         dashLine.computeLineDistances();
         worldGroup.add(dashLine);
 
-        // Projection foot point sphere on the span
         const projDotGeo = new THREE.SphereGeometry(0.11, 16, 16);
         const projDotMat = new THREE.MeshBasicMaterial({ color: isDark ? 0x38bdf8 : 0x0284c7 });
         const projDot = new THREE.Mesh(projDotGeo, projDotMat);
         projDot.position.copy(tipP);
         worldGroup.add(projDot);
 
-        // Right-angle square marker at proj(b) when rank >= 1 and ||proj(b)|| > 0.25
         if (rank >= 1 && tipP.length() > 0.25 && distance > 0.25) {
           const dirErr = tipB.clone().sub(tipP).normalize();
           const dirSub = tipP.clone().normalize().negate();
@@ -2046,7 +2034,7 @@
         worldGroup.add(projLabel);
       }
 
-      // 7. Optional Gram-Schmidt Orthonormal Basis (e1, e2, e3) Overlay
+      // 7. Optional Gram-Schmidt Orthonormal Basis Overlay
       if (state.showGramSchmidt) {
         const gs = computeGramSchmidtSteps();
         gs.orthonormalList.forEach((eVec, idx) => {
@@ -2055,12 +2043,11 @@
         });
       }
 
-      // 8. Optional Matrix Transformation T(x) = M(t)x Overlay
+      // 8. Optional Matrix Transformation Overlay
       if (state.showMatrixTransform) {
         const Mt = getInterpolatedMatrix(state.matrixMorphT);
 
         if (state.dim === 2) {
-          // Draw transformed 2D grid lines & unit square
           const gExt = 4;
           const gridMat = new THREE.LineBasicMaterial({
             color: 0x818cf8,
@@ -2086,7 +2073,6 @@
             );
           }
 
-          // Highlight transformed unit square [0,1]^2
           const o = new THREE.Vector3(0, 0, 0.02);
           const c1 = new THREE.Vector3(...matVecMul(Mt, [1, 0, 0])).setZ(0.02);
           const c2 = new THREE.Vector3(...matVecMul(Mt, [0, 1, 0])).setZ(0.02);
@@ -2096,7 +2082,6 @@
             new THREE.Line(sqGeo, new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.9 }))
           );
         } else {
-          // Draw transformed 3D unit cube wireframe
           const corners = [
             [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1],
             [1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1],
@@ -2115,7 +2100,6 @@
           });
         }
 
-        // Draw transformed spanning vectors T(v_i) and transformed target T(b)
         vectors.forEach((vec, idx) => {
           const tv = matVecMul(Mt, vec);
           const meta = VECTOR_COLORS[idx];
@@ -2130,7 +2114,7 @@
         }
       }
 
-      // 9. Optional Eigenvectors & Invariant Eigenspace Lines Overlay
+      // 9. Optional Eigenvectors Overlay
       if (state.showEigenvectors) {
         const eigen = computeEigenSystem();
         eigen.realPairs.forEach((pair, idx) => {
@@ -2138,7 +2122,6 @@
           const p1 = v.clone().multiplyScalar(-9);
           const p2 = v.clone().multiplyScalar(9);
 
-          // Invariant eigenspace line
           const lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
           const lineMat = new THREE.LineDashedMaterial({
             color: 0xe879f9,
@@ -2151,7 +2134,6 @@
           eigLine.computeLineDistances();
           worldGroup.add(eigLine);
 
-          // Unit eigenvector arrow
           const eigArrow = createVectorArrow(
             pair.vec,
             0xe879f9,
@@ -2273,7 +2255,6 @@
       function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / duration);
-        // Smooth easeInOutCubic
         const eased = progress < 0.5
           ? 4 * progress * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 3) / 2;
@@ -2385,7 +2366,6 @@
     }
 
     function updateGramSchmidtAndMatrixUI() {
-      // 1. Update Gram-Schmidt UI
       const gsContainer = document.getElementById('gs-steps-container');
       if (gsContainer) {
         const gs = computeGramSchmidtSteps();
@@ -2427,7 +2407,6 @@
           .join('');
       }
 
-      // 2. Update Matrix Determinant & Transformed b
       const A = getEffectiveMatrix();
       const det = computeMatrixDeterminant(A);
       const detEl = document.getElementById('matrix-det-readout');
@@ -2441,7 +2420,6 @@
         tbEl.textContent = `T(b) = A·b = ${formatVec(tb)}`;
       }
 
-      // 3. Update Eigenvalues & Eigenvectors Readout
       const eigenContainer = document.getElementById('eigen-results-container');
       if (eigenContainer) {
         const eigen = computeEigenSystem();
@@ -2540,7 +2518,6 @@
           showToast(`Span(S) already fills all of ℝ${state.dim === 2 ? '²' : '³'}! Reduce rank first.`);
           return;
         }
-        // Construct a vector with a guaranteed orthogonal component outside Span(S)
         let candidate = [
           Math.floor(Math.random() * 5) - 2,
           Math.floor(Math.random() * 5) - 2,
@@ -2548,7 +2525,6 @@
         ];
         if (vecNorm(candidate) < EPS) candidate = [1, 2, state.dim === 2 ? 0 : 3];
 
-        // Project out existing orthonormal basis so a clean perpendicular residual remains
         let perp = [...candidate];
         for (const u of analysis.orthoBasis) {
           perp = vecSub(perp, vecScale(u, vecDot(perp, u)));
@@ -2616,7 +2592,6 @@
     }
 
     function renderControls() {
-      // Update vector count buttons
       [1, 2, 3].forEach((n) => {
         const btn = document.getElementById(`count-btn-${n}`);
         if (!btn) return;
@@ -2626,7 +2601,6 @@
             : 'w-7 h-7 text-xs font-mono font-semibold rounded-lg transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
       });
 
-      // Sync overlay checkboxes
       const pathChk = document.getElementById('toggle-combination-path');
       const cellChk = document.getElementById('toggle-parallelogram');
       const targetChk = document.getElementById('toggle-target-visible');
@@ -2634,7 +2608,6 @@
       if (cellChk) cellChk.checked = state.showSpanCell;
       if (targetChk) targetChk.checked = state.showTarget;
 
-      // Update legend visibility for v2 and v3
       const legV2 = document.getElementById('legend-v2');
       const legV3 = document.getElementById('legend-v3');
       if (legV2) legV2.classList.toggle('hidden', state.numVectors < 2);
@@ -2643,7 +2616,6 @@
       const axes = state.dim === 2 ? ['x', 'y'] : ['x', 'y', 'z'];
       const axisColors = ['text-rose-500 dark:text-rose-400', 'text-emerald-600 dark:text-emerald-400', 'text-sky-600 dark:text-sky-400'];
 
-      // Render Spanning Vector Rows
       const spanContainer = document.getElementById('spanning-vectors-inputs');
       if (spanContainer) {
         let html = '';
@@ -2705,7 +2677,6 @@
         spanContainer.innerHTML = html;
       }
 
-      // Render Target Vector Inputs
       const targetContainer = document.getElementById('target-vector-inputs');
       if (targetContainer) {
         const targetCols = axes
@@ -2773,9 +2744,6 @@
       };
     }
 
-    /**
-     * Formats a Euclidean norm ||v|| with an exact radical hint √(n) when v has integer/half-integer components
-     */
     function formatNormDisplay(vec) {
       const sqSum = vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
       const mag = Math.sqrt(sqSum);
@@ -2786,7 +2754,6 @@
         return `${roundedInt}`;
       }
 
-      // Check if squared sum is a clean integer (e.g., sqrt(5), sqrt(24))
       const sqInt = Math.round(sqSum);
       if (Math.abs(sqSum - sqInt) < 1e-5 && sqInt > 1 && sqInt <= 999) {
         return `${formatNum(mag)} <span class="text-slate-400 font-normal">(√${sqInt})</span>`;
@@ -2862,7 +2829,6 @@
     function updateVectorOperationsUI() {
       syncOperationSelectors();
 
-      // 1. Update Vector Lengths Grid
       const lengthsGrid = document.getElementById('vector-lengths-grid');
       if (lengthsGrid) {
         const active = getActiveVectors();
@@ -2894,19 +2860,16 @@
           .join('');
       }
 
-      // 2. Dot Product & Cross Product Calculations for selected pair (u, v)
       const uInfo = getOperandVector(state.opU);
       const vInfo = getOperandVector(state.opV);
       const u = uInfo.vec;
       const v = vInfo.vec;
 
-      // Update pair labels
       const dotLabel = document.getElementById('dot-pair-label');
       const crossLabel = document.getElementById('cross-pair-label');
       if (dotLabel) dotLabel.textContent = `${uInfo.label} · ${vInfo.label}`;
       if (crossLabel) crossLabel.textContent = `${uInfo.label} × ${vInfo.label}`;
 
-      // Dot Product math
       const dotVal = vecDot(u, v);
       const normU = vecNorm(u);
       const normV = vecNorm(v);
@@ -2969,7 +2932,6 @@
         }
       }
 
-      // Cross Product math (always computed in ℝ³; in 2D mode z=0 gives [0, 0, u_x*v_y - u_y*v_x])
       const cross = vecCross(u, v);
       const crossVecEl = document.getElementById('cross-product-vec');
       const crossMagEl = document.getElementById('cross-product-mag');
@@ -2992,9 +2954,6 @@
       }
     }
 
-    /**
-     * Master update function: runs math engine, updates DOM badges/equations, and updates Three.js scene
-     */
     function recomputeAndRender() {
       const analysis = analyzeSpanAndTarget();
       updateMathReadout(analysis);
@@ -3146,9 +3105,6 @@
       ArrowDown: false,
     };
 
-    /**
-     * Orbits the Three.js camera smoothly around controls.target using spherical coordinates
-     */
     function orbitCameraByAngles(deltaAzimuth, deltaPolar) {
       if (!camera || !controls || state.dim === 2) return;
 
@@ -3158,7 +3114,6 @@
       spherical.theta += deltaAzimuth;
       spherical.phi += deltaPolar;
 
-      // Clamp polar angle away from exact poles (0 and PI) to prevent gimbal flip
       const minPolar = 0.06;
       const maxPolar = Math.PI - 0.06;
       spherical.phi = Math.max(minPolar, Math.min(maxPolar, spherical.phi));
@@ -3206,7 +3161,6 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // Smooth continuous arrow-key orbiting at ~60fps
       const orbitSpeed = 0.032;
       let dTheta = 0;
       let dPhi = 0;
