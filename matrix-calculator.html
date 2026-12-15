@@ -347,9 +347,9 @@
 
 <header>
   <div class="header-title">
-    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-  ← Vector Span Visualizer
-</a>
+    <a id="visualizerLink" href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+      ← Vector Span Visualizer
+    </a>
     <div class="nav-tabs">
       <button id="tabMatrix" class="nav-tab active" onclick="switchMode('matrix')">Matrix Calculator</button>
       <button id="tabGraph" class="nav-tab" onclick="switchMode('graph')">Graphing Calculator</button>
@@ -755,4 +755,437 @@
 
   function inverse(M, label = 'Matrix') {
     const n = M.length;
-    if (Math.abs(determinant(M
+    if (Math.abs(determinant(M)) < 1e-10) throw `${label} is singular (determinant is 0) and has no inverse.`;
+    const aug = M.map((row, i) => [
+      ...row,
+      ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
+    ]);
+    const reduced = rref(aug);
+    return reduced.map(row => row.slice(n));
+  }
+
+  function renderMatrix(M) {
+    lastResultMatrix = M;
+    document.getElementById('storeActions').style.display = 'flex';
+    let html = '<table class="result-table">';
+    M.forEach(row => {
+      html += '<tr>';
+      row.forEach(val => {
+        const clean = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(4));
+        html += `<td>${clean}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</table>';
+    document.getElementById('output').innerHTML = html;
+  }
+
+  // --- GRAPHING CALCULATOR ENGINE ---
+  const EQ_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+  let view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+  let isDragging = false;
+  let dragStart = { x: 0, y: 0 };
+
+  function compileExpression(raw) {
+    let expr = raw.trim().toLowerCase();
+    if (!expr) return null;
+
+    expr = expr.replace(/^y\s*=\s*/, '');
+
+    expr = expr
+      .replace(/(\d)(x|\(|sin|cos|tan|sqrt|abs|ln|log|pi|e\b)/g, '$1*$2')
+      .replace(/(\))(x|\d|\()/g, '$1*$2')
+      .replace(/\b(x|pi)\s*\(/g, '$1*(');
+
+    expr = expr
+      .replace(/\^/g, '**')
+      .replace(/\bsin\b/g, 'Math.sin')
+      .replace(/\bcos\b/g, 'Math.cos')
+      .replace(/\btan\b/g, 'Math.tan')
+      .replace(/\bsqrt\b/g, 'Math.sqrt')
+      .replace(/\babs\b/g, 'Math.abs')
+      .replace(/\bln\b/g, 'Math.log')
+      .replace(/\blog\b/g, 'Math.log10')
+      .replace(/\bpi\b/g, 'Math.PI')
+      .replace(/\be\b/g, 'Math.E');
+
+    const sanitized = expr.replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log|PI|E)/g, '');
+    if (/[^0-9x+\-*/().,\s]/.test(sanitized)) {
+      throw new Error(`Invalid syntax in "${raw}"`);
+    }
+
+    const fn = new Function('x', `return ${expr};`);
+    fn(1);
+    return fn;
+  }
+
+  function resizeCanvas() {
+    const canvas = document.getElementById('graphCanvas');
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+  }
+
+  function getNiceStep(range) {
+    const rough = range / 10;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+    const norm = rough / pow10;
+    if (norm < 1.5) return 1 * pow10;
+    if (norm < 3.5) return 2 * pow10;
+    if (norm < 7.5) return 5 * pow10;
+    return 10 * pow10;
+  }
+
+  function drawGraph() {
+    const canvas = document.getElementById('graphCanvas');
+    if (!canvas.width) resizeCanvas();
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, w, h);
+
+    const toPxX = x => ((x - view.xMin) / (view.xMax - view.xMin)) * w;
+    const toPxY = y => h - ((y - view.yMin) / (view.yMax - view.yMin)) * h;
+
+    const xStep = getNiceStep(view.xMax - view.xMin);
+    const yStep = getNiceStep(view.yMax - view.yMin);
+
+    ctx.lineWidth = 1;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#64748b';
+
+    const firstX = Math.ceil(view.xMin / xStep) * xStep;
+    for (let x = firstX; x <= view.xMax; x += xStep) {
+      const px = toPxX(x);
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+
+      if (Math.abs(x) > 1e-9) {
+        const yAxisPx = Math.min(Math.max(toPxY(0), 14), h - 6);
+        ctx.fillText(Number(x.toFixed(4)), px + 3, yAxisPx - 4);
+      }
+    }
+
+    const firstY = Math.ceil(view.yMin / yStep) * yStep;
+    for (let y = firstY; y <= view.yMax; y += yStep) {
+      const py = toPxY(y);
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.stroke();
+
+      if (Math.abs(y) > 1e-9) {
+        const xAxisPx = Math.min(Math.max(toPxX(0), 6), w - 32);
+        ctx.fillText(Number(y.toFixed(4)), xAxisPx + 5, py - 3);
+      }
+    }
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    if (view.yMin <= 0 && view.yMax >= 0) {
+      const y0 = toPxY(0);
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.lineTo(w, y0);
+      ctx.stroke();
+    }
+    if (view.xMin <= 0 && view.xMax >= 0) {
+      const x0 = toPxX(0);
+      ctx.beginPath();
+      ctx.moveTo(x0, 0);
+      ctx.lineTo(x0, h);
+      ctx.stroke();
+    }
+
+    const errBox = document.getElementById('graphError');
+    errBox.textContent = '';
+
+    for (let idx = 0; idx < 4; idx++) {
+      const raw = document.getElementById(`eq${idx}`).value;
+      if (!raw.trim()) continue;
+
+      let fn;
+      try {
+        fn = compileExpression(raw);
+      } catch (e) {
+        errBox.textContent = e.message;
+        continue;
+      }
+
+      ctx.strokeStyle = EQ_COLORS[idx];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      let penDown = false;
+      let prevPy = null;
+      const samples = Math.max(w * 2, 600);
+
+      for (let s = 0; s <= samples; s++) {
+        const x = view.xMin + (s / samples) * (view.xMax - view.xMin);
+        let y;
+        try {
+          y = fn(x);
+        } catch {
+          penDown = false;
+          continue;
+        }
+
+        if (typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
+          penDown = false;
+          continue;
+        }
+
+        const px = toPxX(x);
+        const py = toPxY(y);
+
+        if (penDown && prevPy !== null && Math.abs(py - prevPy) > h * 0.8) {
+          penDown = false;
+        }
+
+        if (!penDown) {
+          ctx.moveTo(px, py);
+          penDown = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevPy = py;
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function zoomGraph(factor) {
+    const cx = (view.xMin + view.xMax) / 2;
+    const cy = (view.yMin + view.yMax) / 2;
+    const halfW = ((view.xMax - view.xMin) / 2) * factor;
+    const halfH = ((view.yMax - view.yMin) / 2) * factor;
+    view = { xMin: cx - halfW, xMax: cx + halfW, yMin: cy - halfH, yMax: cy + halfH };
+    drawGraph();
+  }
+
+  function resetViewport() {
+    view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+    drawGraph();
+  }
+
+  function clearEquations() {
+    for (let i = 0; i < 4; i++) document.getElementById(`eq${i}`).value = '';
+    drawGraph();
+  }
+
+  const gCanvas = document.getElementById('graphCanvas');
+  gCanvas.addEventListener('pointerdown', e => {
+    isDragging = true;
+    dragStart = { x: e.clientX, y: e.clientY };
+    gCanvas.setPointerCapture(e.pointerId);
+  });
+
+  gCanvas.addEventListener('pointermove', e => {
+    const rect = gCanvas.getBoundingClientRect();
+    const mathX = view.xMin + ((e.clientX - rect.left) / rect.width) * (view.xMax - view.xMin);
+    const mathY = view.yMax - ((e.clientY - rect.top) / rect.height) * (view.yMax - view.yMin);
+    document.getElementById('coordReadout').textContent = `x: ${mathX.toFixed(2)}, y: ${mathY.toFixed(2)}`;
+
+    if (!isDragging) return;
+    const dx = ((e.clientX - dragStart.x) / rect.width) * (view.xMax - view.xMin);
+    const dy = ((e.clientY - dragStart.y) / rect.height) * (view.yMax - view.yMin);
+    view.xMin -= dx;
+    view.xMax -= dx;
+    view.yMin += dy;
+    view.yMax += dy;
+    dragStart = { x: e.clientX, y: e.clientY };
+    drawGraph();
+  });
+
+  gCanvas.addEventListener('pointerup', () => { isDragging = false; });
+  gCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomGraph(e.deltaY > 0 ? 1.15 : 0.87);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('graphView').style.display === 'grid') {
+      resizeCanvas();
+      drawGraph();
+    }
+  });
+
+  // --- CUSTOM MODAL & LOCKDOWN ENGINE ---
+  function openPinModal() {
+    const p1 = document.getElementById('pinInput1');
+    const p2 = document.getElementById('pinInput2');
+    const err = document.getElementById('modalError');
+    p1.value = '';
+    p2.value = '';
+    err.textContent = '';
+
+    if (!isLocked) {
+      document.getElementById('modalTitle').textContent = 'Start Test Lockdown';
+      document.getElementById('modalDesc').textContent = 'Create a Proctor PIN for this test session (not stored in page source).';
+      p2.style.display = 'block';
+      document.getElementById('modalSubmitBtn').textContent = 'Lock & Start Test';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Unlock Calculator';
+      document.getElementById('modalDesc').textContent = 'Enter the session Proctor PIN to end Test Lockdown.';
+      p2.style.display = 'none';
+      document.getElementById('modalSubmitBtn').textContent = 'Unlock';
+    }
+
+    document.getElementById('pinModal').style.display = 'flex';
+    p1.focus();
+  }
+
+  function closePinModal() {
+    document.getElementById('pinModal').style.display = 'none';
+  }
+
+  ['pinInput1', 'pinInput2'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitPinModal();
+    });
+  });
+
+  function submitPinModal() {
+    const p1 = document.getElementById('pinInput1').value.trim();
+    const p2 = document.getElementById('pinInput2').value.trim();
+    const err = document.getElementById('modalError');
+
+    if (!isLocked) {
+      if (!p1) {
+        err.textContent = 'Please enter a PIN.';
+        return;
+      }
+      if (p1 !== p2) {
+        err.textContent = 'PINs do not match. Try again.';
+        return;
+      }
+
+      sessionPin = p1;
+      isLocked = true;
+      violations = [];
+      closePinModal();
+      updateLockUI();
+      enterFullscreenNow();
+    } else {
+      if (p1 === sessionPin) {
+        isLocked = false;
+        sessionPin = null;
+        fullscreenActive = false;
+        closePinModal();
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        updateLockUI();
+
+        const report = violations.length
+          ? `Total Violations Logged: ${violations.length}\n\n${violations.join('\n')}`
+          : 'Total Violations Logged: 0\nClean session!';
+        document.getElementById('summaryText').textContent = report;
+        document.getElementById('summaryModal').style.display = 'flex';
+      } else {
+        err.textContent = 'Incorrect Proctor PIN.';
+      }
+    }
+  }
+
+  function enterFullscreenNow() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      req.call(el).then(() => {
+        fullscreenActive = true;
+        document.getElementById('forceFullscreenBtn').style.display = 'none';
+      }).catch(() => {
+        fullscreenActive = false;
+        document.getElementById('forceFullscreenBtn').style.display = 'inline-block';
+      });
+    }
+  }
+
+  function updateLockUI() {
+    const badge = document.getElementById('modeBadge');
+    const btn = document.getElementById('lockdownToggleBtn');
+    const counter = document.getElementById('violationCounter');
+    const fsBtn = document.getElementById('forceFullscreenBtn');
+    const visLink = document.getElementById('visualizerLink');
+
+    if (isLocked) {
+      badge.textContent = "🔒 TEST LOCKDOWN ACTIVE";
+      badge.classList.add('locked');
+      btn.textContent = "Unlock (Proctor PIN)";
+      counter.textContent = `Violations: ${violations.length}`;
+      if (visLink) visLink.style.display = 'none';
+    } else {
+      badge.textContent = "Practice Mode";
+      badge.classList.remove('locked');
+      btn.textContent = "Start Test Lockdown";
+      counter.textContent = "";
+      fsBtn.style.display = 'none';
+      if (visLink) visLink.style.display = 'inline';
+      document.getElementById('violationOverlay').style.display = 'none';
+    }
+  }
+
+  function logViolation(reason) {
+    if (!isLocked) return;
+    const timestamp = new Date().toLocaleTimeString();
+    violations.push(`[${timestamp}] ${reason}`);
+    document.getElementById('violationCounter').textContent = `Violations: ${violations.length}`;
+    document.getElementById('overlayCount').textContent = violations.length;
+    document.getElementById('violationReason').textContent = reason;
+    document.getElementById('violationOverlay').style.display = 'flex';
+  }
+
+  function resumeTest() {
+    document.getElementById('violationOverlay').style.display = 'none';
+    enterFullscreenNow();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isLocked) {
+      logViolation("Switched browser tab, switched apps, or minimized window.");
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && isLocked && fullscreenActive) {
+      logViolation("Exited fullscreen mode.");
+    }
+  });
+
+  document.addEventListener('contextmenu', e => {
+    if (isLocked) e.preventDefault();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!isLocked) return;
+    const blockedKeys = ['F12', 'F5', 'F11'];
+    if (
+      blockedKeys.includes(e.key) ||
+      (e.ctrlKey && ['c', 'v', 'x', 'u', 'i', 'j', 'r', 'p', 's'].includes(e.key.toLowerCase())) ||
+      (e.metaKey && ['c', 'v', 'x', 'r', 'p', 's'].includes(e.key.toLowerCase()))
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  // Initialize default 3x3 grids
+  buildGrid('A');
+  buildGrid('B');
+</script>
+</body>
+</html>
