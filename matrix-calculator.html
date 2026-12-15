@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrix Calculator — Test Mode Ready</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+    .status-badge.locked {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dims {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    select, input[type="number"], input[type="password"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .matrix-grid {
+      display: grid;
+      gap: 0.4rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .matrix-grid input {
+      width: 100%;
+      min-width: 55px;
+      text-align: center;
+      padding: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .group-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      min-width: 115px;
+      font-weight: 600;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.55rem 0.95rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.danger { background: var(--danger); }
+    button.danger:hover { background: #dc2626; }
+
+    .result-box {
+      grid-column: 1 / -1;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .result-table {
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+    }
+    .result-table td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      text-align: center;
+      background: var(--bg);
+      min-width: 65px;
+    }
+
+    /* Lockdown Warning Overlay */
+    #violationOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(127, 29, 29, 0.97);
+      z-index: 9999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    #violationOverlay h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+    #violationOverlay p { max-width: 500px; font-size: 1.1rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <strong>Matrix Calculator</strong>
+    <span id="modeBadge" class="status-badge" style="margin-left: 12px;">Practice Mode</span>
+  </div>
+  <div>
+    <button id="lockdownToggleBtn" class="danger" onclick="toggleLockdown()">Start Test Lockdown</button>
+  </div>
+</header>
+
+<main>
+  <!-- Matrix A -->
+  <div class="card">
+    <h2>
+      Matrix A
+      <span class="dims">
+        Rows: <select id="rowsA" onchange="buildGrid('A')"></select>
+        Cols: <select id="colsA" onchange="buildGrid('A')"></select>
+      </span>
+    </h2>
+    <div id="gridA" class="matrix-grid"></div>
+    <button class="secondary" onclick="clearMatrix('A')">Clear</button>
+    <button class="secondary" onclick="identityMatrix('A')">Identity</button>
+  </div>
+
+  <!-- Matrix B -->
+  <div class="card">
+    <h2>
+      Matrix B
+      <span class="dims">
+        Rows: <select id="rowsB" onchange="buildGrid('B')"></select>
+        Cols: <select id="colsB" onchange="buildGrid('B')"></select>
+      </span>
+    </h2>
+    <div id="gridB" class="matrix-grid"></div>
+    <button class="secondary" onclick="clearMatrix('B')">Clear</button>
+    <button class="secondary" onclick="identityMatrix('B')">Identity</button>
+  </div>
+
+  <!-- Operations -->
+  <div class="card controls">
+    <div class="btn-group">
+      <span class="group-label">Arithmetic:</span>
+      <button onclick="calculate('add')">A + B</button>
+      <button onclick="calculate('sub')">A − B</button>
+      <button onclick="calculate('mulAB')">A × B</button>
+      <button onclick="calculate('mulBA')">B × A</button>
+    </div>
+    <div class="btn-group">
+      <span class="group-label">Matrix A:</span>
+      <button onclick="calculate('transA')">Transpose(A)</button>
+      <button onclick="calculate('invA')">Inverse(A)</button>
+      <button onclick="calculate('rrefA')">RREF(A)</button>
+      <button onclick="calculate('detA')">det(A)</button>
+    </div>
+    <div class="btn-group">
+      <span class="group-label">Matrix B:</span>
+      <button onclick="calculate('transB')">Transpose(B)</button>
+      <button onclick="calculate('invB')">Inverse(B)</button>
+      <button onclick="calculate('rrefB')">RREF(B)</button>
+      <button onclick="calculate('detB')">det(B)</button>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="card result-box">
+    <div class="result-header">
+      <h2 style="margin: 0;">Result <span id="opLabel" style="color: var(--muted); font-weight: normal; font-size: 0.95rem;"></span></h2>
+      <div id="storeActions" style="display: none; gap: 0.5rem;">
+        <button class="secondary" onclick="storeResult('A')">Copy Result → A</button>
+        <button class="secondary" onclick="storeResult('B')">Copy Result → B</button>
+      </div>
+      <span id="violationCounter" style="font-size: 0.85rem; color: #fca5a5;"></span>
+    </div>
+    <div id="output" style="margin-top: 0.75rem;">Enter matrix values and select an operation.</div>
+  </div>
+</main>
+
+<!-- Violation Screen -->
+<div id="violationOverlay">
+  <h1>⚠️ Lockdown Violation Detected</h1>
+  <p id="violationReason">You left fullscreen or switched tabs during an active test session.</p>
+  <p><strong>Violations logged: <span id="overlayCount">0</span></strong></p>
+  <button onclick="resumeTest()" style="background: white; color: #7f1d1d; font-size: 1rem; padding: 0.75rem 1.5rem;">
+    Return to Fullscreen & Resume
+  </button>
+</div>
+
+<script>
+  // --- CONFIGURATION ---
+  const PROCTOR_PIN = "1234"; // Change this PIN before distributing
+  const MAX_SIZE = 6;
+  let isLocked = false;
+  let violations = [];
+  let lastResultMatrix = null;
+
+  // Initialize dimension dropdowns
+  ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
+    const sel = document.getElementById(id);
+    for (let i = 1; i <= MAX_SIZE; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = i;
+      if (i === 3) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  });
+
+  function buildGrid(name) {
+    const r = parseInt(document.getElementById(`rows${name}`).value);
+    const c = parseInt(document.getElementById(`cols${name}`).value);
+    const container = document.getElementById(`grid${name}`);
+    container.style.gridTemplateColumns = `repeat(${c}, 1fr)`;
+    container.innerHTML = '';
+
+    for (let i = 0; i < r; i++) {
+      for (let j = 0; j < c; j++) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = 'any';
+        inp.value = '0';
+        inp.id = `${name}_${i}_${j}`;
+        container.appendChild(inp);
+      }
+    }
+  }
+
+  function getMatrix(name) {
+    const r = parseInt(document.getElementById(`rows${name}`).value);
+    const c = parseInt(document.getElementById(`cols${name}`).value);
+    const mat = [];
+    for (let i = 0; i < r; i++) {
+      const row = [];
+      for (let j = 0; j < c; j++) {
+        row.push(parseFloat(document.getElementById(`${name}_${i}_${j}`).value) || 0);
+      }
+      mat.push(row);
+    }
+    return mat;
+  }
+
+  function storeResult(targetName) {
+    if (!lastResultMatrix) return;
+    const r = lastResultMatrix.length;
+    const c = lastResultMatrix[0].length;
+    document.getElementById(`rows${targetName}`).value = r;
+    document.getElementById(`cols${targetName}`).value = c;
+    buildGrid(targetName);
+
+    for (let i = 0; i < r; i++) {
+      for (let j = 0; j < c; j++) {
+        const clean = Math.abs(lastResultMatrix[i][j]) < 1e-10 ? 0 : Number(lastResultMatrix[i][j].toFixed(6));
+        document.getElementById(`${targetName}_${i}_${j}`).value = clean;
+      }
+    }
+  }
+
+  function clearMatrix(name) {
+    const r = parseInt(document.getElementById(`rows${name}`).value);
+    const c = parseInt(document.getElementById(`cols${name}`).value);
+    for (let i = 0; i < r; i++)
+      for (let j = 0; j < c; j++)
+        document.getElementById(`${name}_${i}_${j}`).value = 0;
+  }
+
+  function identityMatrix(name) {
+    const r = parseInt(document.getElementById(`rows${name}`).value);
+    const c = parseInt(document.getElementById(`cols${name}`).value);
+    for (let i = 0; i < r; i++)
+      for (let j = 0; j < c; j++)
+        document.getElementById(`${name}_${i}_${j}`).value = (i === j ? 1 : 0);
+  }
+
+  // --- MATRIX MATH ---
+  function multiplyMatrices(M1, M2, label1, label2) {
+    if (M1[0].length !== M2.length) {
+      throw `Cannot multiply ${label1} × ${label2}: ${label1} columns (${M1[0].length}) must equal ${label2} rows (${M2.length}).`;
+    }
+    const res = Array.from({ length: M1.length }, () => Array(M2[0].length).fill(0));
+    for (let i = 0; i < M1.length; i++) {
+      for (let j = 0; j < M2[0].length; j++) {
+        for (let k = 0; k < M2.length; k++) {
+          res[i][j] += M1[i][k] * M2[k][j];
+        }
+      }
+    }
+    return res;
+  }
+
+  function transposeMatrix(M) {
+    return M[0].map((_, c) => M.map(r => r[c]));
+  }
+
+  function calculate(op) {
+    const A = getMatrix('A');
+    const B = getMatrix('B');
+    const out = document.getElementById('output');
+    const opLabel = document.getElementById('opLabel');
+    const storeActions = document.getElementById('storeActions');
+
+    lastResultMatrix = null;
+    storeActions.style.display = 'none';
+
+    try {
+      if (op === 'add' || op === 'sub') {
+        if (A.length !== B.length || A[0].length !== B[0].length)
+          throw "Matrices must have identical dimensions for addition/subtraction.";
+        opLabel.textContent = op === 'add' ? '(A + B)' : '(A − B)';
+        const res = A.map((row, i) => row.map((v, j) => op === 'add' ? v + B[i][j] : v - B[i][j]));
+        renderMatrix(res);
+      } else if (op === 'mulAB') {
+        opLabel.textContent = '(A × B)';
+        renderMatrix(multiplyMatrices(A, B, 'Matrix A', 'Matrix B'));
+      } else if (op === 'mulBA') {
+        opLabel.textContent = '(B × A)';
+        renderMatrix(multiplyMatrices(B, A, 'Matrix B', 'Matrix A'));
+      } else if (op === 'transA') {
+        opLabel.textContent = '(Transpose of A)';
+        renderMatrix(transposeMatrix(A));
+      } else if (op === 'transB') {
+        opLabel.textContent = '(Transpose of B)';
+        renderMatrix(transposeMatrix(B));
+      } else if (op === 'detA') {
+        if (A.length !== A[0].length) throw "Determinant requires a square matrix.";
+        opLabel.textContent = '(Determinant of A)';
+        out.innerHTML = `<strong>det(A) =</strong> ${Number(determinant(A).toFixed(6))}`;
+      } else if (op === 'detB') {
+        if (B.length !== B[0].length) throw "Determinant requires a square matrix.";
+        opLabel.textContent = '(Determinant of B)';
+        out.innerHTML = `<strong>det(B) =</strong> ${Number(determinant(B).toFixed(6))}`;
+      } else if (op === 'invA') {
+        if (A.length !== A[0].length) throw "Inverse requires a square matrix.";
+        opLabel.textContent = '(Inverse of A)';
+        renderMatrix(inverse(A, 'Matrix A'));
+      } else if (op === 'invB') {
+        if (B.length !== B[0].length) throw "Inverse requires a square matrix.";
+        opLabel.textContent = '(Inverse of B)';
+        renderMatrix(inverse(B, 'Matrix B'));
+      } else if (op === 'rrefA') {
+        opLabel.textContent = '(RREF of A)';
+        renderMatrix(rref(A));
+      } else if (op === 'rrefB') {
+        opLabel.textContent = '(RREF of B)';
+        renderMatrix(rref(B));
+      }
+    } catch (err) {
+      opLabel.textContent = '';
+      out.innerHTML = `<span style="color:#fca5a5;">${err}</span>`;
+    }
+  }
+
+  function determinant(M) {
+    const n = M.length;
+    if (n === 1) return M[0][0];
+    if (n === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+    let det = 0;
+    for (let c = 0; c < n; c++) {
+      const sub = M.slice(1).map(row => row.filter((_, idx) => idx !== c));
+      det += ((c % 2 === 0 ? 1 : -1) * M[0][c] * determinant(sub));
+    }
+    return det;
+  }
+
+  function rref(M) {
+    const A = M.map(r => [...r]);
+    const rows = A.length, cols = A[0].length;
+    let lead = 0;
+    for (let r = 0; r < rows; r++) {
+      if (cols <= lead) break;
+      let i = r;
+      while (Math.abs(A[i][lead]) < 1e-10) {
+        i++;
+        if (rows === i) {
+          i = r;
+          lead++;
+          if (cols === lead) return A;
+        }
+      }
+      [A[i], A[r]] = [A[r], A[i]];
+      const val = A[r][lead];
+      A[r] = A[r].map(x => x / val);
+      for (let i = 0; i < rows; i++) {
+        if (i !== r) {
+          const factor = A[i][lead];
+          A[i] = A[i].map((x, j) => x - factor * A[r][j]);
+        }
+      }
+      lead++;
+    }
+    return A;
+  }
+
+  function inverse(M, label = 'Matrix') {
+    const n = M.length;
+    if (Math.abs(determinant(M)) < 1e-10) throw `${label} is singular (determinant is 0) and has no inverse.`;
+    const aug = M.map((row, i) => [
+      ...row,
+      ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
+    ]);
+    const reduced = rref(aug);
+    return reduced.map(row => row.slice(n));
+  }
+
+  function renderMatrix(M) {
+    lastResultMatrix = M;
+    document.getElementById('storeActions').style.display = 'flex';
+    let html = '<table class="result-table">';
+    M.forEach(row => {
+      html += '<tr>';
+      row.forEach(val => {
+        const clean = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(4));
+        html += `<td>${clean}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</table>';
+    document.getElementById('output').innerHTML = html;
+  }
+
+  // --- LOCKDOWN ENGINE ---
+  async function toggleLockdown() {
+    if (!isLocked) {
+      const confirmStart = confirm("Start Test Lockdown Mode? Fullscreen will be enforced and tab switching will be logged.");
+      if (!confirmStart) return;
+
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch (e) {
+        alert("Fullscreen blocked by browser. Please allow fullscreen to use Lockdown Mode.");
+        return;
+      }
+
+      isLocked = true;
+      violations = [];
+      updateLockUI();
+    } else {
+      const pin = prompt("Enter Proctor PIN to end Test Lockdown:");
+      if (pin === PROCTOR_PIN) {
+        isLocked = false;
+        if (document.fullscreenElement) document.exitFullscreen();
+        updateLockUI();
+        alert(`Test session ended.\nTotal Violations Logged: ${violations.length}\n` +
+              (violations.length ? violations.join('\n') : "Clean session."));
+      } else if (pin !== null) {
+        alert("Incorrect Proctor PIN.");
+      }
+    }
+  }
+
+  function updateLockUI() {
+    const badge = document.getElementById('modeBadge');
+    const btn = document.getElementById('lockdownToggleBtn');
+    const counter = document.getElementById('violationCounter');
+
+    if (isLocked) {
+      badge.textContent = "🔒 TEST LOCKDOWN ACTIVE";
+      badge.classList.add('locked');
+      btn.textContent = "Unlock (Proctor PIN)";
+      counter.textContent = `Violations: ${violations.length}`;
+    } else {
+      badge.textContent = "Practice Mode";
+      badge.classList.remove('locked');
+      btn.textContent = "Start Test Lockdown";
+      counter.textContent = "";
+      document.getElementById('violationOverlay').style.display = 'none';
+    }
+  }
+
+  function logViolation(reason) {
+    if (!isLocked) return;
+    const timestamp = new Date().toLocaleTimeString();
+    violations.push(`[${timestamp}] ${reason}`);
+    document.getElementById('violationCounter').textContent = `Violations: ${violations.length}`;
+    document.getElementById('overlayCount').textContent = violations.length;
+    document.getElementById('violationReason').textContent = reason;
+    document.getElementById('violationOverlay').style.display = 'flex';
+  }
+
+  async function resumeTest() {
+    try {
+      await document.documentElement.requestFullscreen();
+      document.getElementById('violationOverlay').style.display = 'none';
+    } catch (e) {
+      alert("You must allow fullscreen to continue the test.");
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isLocked) {
+      logViolation("Switched browser tab or minimized window.");
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && isLocked) {
+      logViolation("Exited fullscreen mode.");
+    }
+  });
+
+  document.addEventListener('contextmenu', e => {
+    if (isLocked) e.preventDefault();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!isLocked) return;
+    const blockedKeys = ['F12', 'F5', 'F11'];
+    if (
+      blockedKeys.includes(e.key) ||
+      (e.ctrlKey && ['c', 'v', 'x', 'u', 'i', 'j', 'r', 'p', 's'].includes(e.key.toLowerCase())) ||
+      (e.metaKey && ['c', 'v', 'x', 'r', 'p', 's'].includes(e.key.toLowerCase()))
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  // Initialize default 3x3 grids
+  buildGrid('A');
+  buildGrid('B');
+</script>
+</body>
+</html>
