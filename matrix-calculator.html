@@ -156,9 +156,11 @@
 
     .matrix-grid input {
       width: 100%;
-      min-width: 52px;
+      min-width: 56px;
       text-align: center;
       padding: 0.55rem 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
     }
 
     .controls {
@@ -202,6 +204,19 @@
     button.danger { background: var(--danger); }
     button.danger:hover { background: #dc2626; }
 
+    .sd-btn {
+      padding: 0.32rem 0.65rem;
+      font-size: 0.8rem;
+      background: #1e3a8a;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      border-radius: 6px;
+    }
+    .sd-btn:hover {
+      background: #1d4ed8;
+      color: white;
+    }
+
     .result-box {
       grid-column: 1 / -1;
     }
@@ -221,13 +236,15 @@
     .result-table {
       border-collapse: collapse;
       margin-top: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .result-table td {
       border: 1px solid var(--border);
       padding: 0.6rem 0.9rem;
       text-align: center;
       background: var(--bg);
-      min-width: 60px;
+      min-width: 68px;
+      white-space: nowrap;
     }
 
     /* Graphing Calculator Styles */
@@ -306,6 +323,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
       font-size: 0.8rem;
       color: var(--muted);
     }
@@ -336,14 +355,26 @@
       padding: 0.25rem 0;
       outline: none;
     }
+    .sci-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      min-height: 2.1rem;
+    }
+    #sciAltDisplay {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
     #sciResultDisplay {
       text-align: right;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 1.55rem;
       font-weight: 700;
       color: #6ee7b7;
-      min-height: 2rem;
       overflow-x: auto;
+      margin-left: auto;
     }
     .sci-keypad {
       display: grid;
@@ -540,13 +571,18 @@
     <div class="card result-box">
       <div class="result-header">
         <h2 style="margin: 0;">Result <span id="opLabel" style="color: var(--muted); font-weight: normal; font-size: 0.95rem;"></span></h2>
-        <div id="storeActions" style="display: none; gap: 0.5rem;">
-          <button class="secondary" onclick="storeResult('A')">Copy Result → A</button>
-          <button class="secondary" onclick="storeResult('B')">Copy Result → B</button>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <button id="btnMatrixExactToggle" class="sd-btn" onclick="toggleMatrixExactMode()" title="Switch Matrix results between Exact Fractions/Radicals and Decimals">
+            Mode: Exact (S⇔D)
+          </button>
+          <div id="storeActions" style="display: none; gap: 0.5rem;">
+            <button class="secondary" onclick="storeResult('A')">Copy Result → A</button>
+            <button class="secondary" onclick="storeResult('B')">Copy Result → B</button>
+          </div>
+          <span id="violationCounter" style="font-size: 0.85rem; color: #fca5a5;"></span>
         </div>
-        <span id="violationCounter" style="font-size: 0.85rem; color: #fca5a5;"></span>
       </div>
-      <div id="output" class="result-scroll" style="margin-top: 0.75rem;">Enter matrix values and select an operation.</div>
+      <div id="output" class="result-scroll" style="margin-top: 0.75rem;">Enter matrix values (decimals or fractions like 1/3) and select an operation.</div>
     </div>
   </div>
 
@@ -616,10 +652,16 @@
             <button id="btnDeg" class="active" onclick="setAngleMode('DEG')">DEG</button>
             <button id="btnRad" onclick="setAngleMode('RAD')">RAD</button>
           </div>
+          <button id="btnExactToggle" class="sd-btn" onclick="toggleExactMode()" title="Switch between Exact (Radical / Fraction / Radian) and Decimal">
+            Mode: Exact (S⇔D)
+          </button>
           <span>Ans = <strong id="ansPreview">0</strong></span>
         </div>
-        <input type="text" id="sciExprInput" placeholder="Type or tap expression (e.g. sin(30) + 2^3)" autocomplete="off" />
-        <div id="sciResultDisplay">0</div>
+        <input type="text" id="sciExprInput" placeholder="e.g. sin(75), (1+sqrt(5))/2, asin(0.5)" autocomplete="off" />
+        <div class="sci-result-row">
+          <span id="sciAltDisplay"></span>
+          <div id="sciResultDisplay">0</div>
+        </div>
       </div>
 
       <div class="sci-keypad">
@@ -665,7 +707,7 @@
         <button class="op-btn" onclick="sciInsert('+')">+</button>
         <button class="op-btn" onclick="sciInsert('-')">−</button>
 
-        <!-- Row 7: 0 . pi e = -->
+        <!-- Row 7: 0 . pi Ans = -->
         <button class="num-btn" onclick="sciInsert('0')">0</button>
         <button class="num-btn" onclick="sciInsert('.')">.</button>
         <button class="fn-btn" onclick="sciInsert('pi')">π</button>
@@ -755,6 +797,151 @@
     }
   }
 
+  // --- SYMBOLIC EXACT FORMATTER (RATIONAL, RADIAN π, SIMPLE & COMPOUND RADICALS) ---
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) {
+      const t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  function gcdThree(a, b, c) {
+    return gcd(gcd(a, b), c);
+  }
+
+  function toRational(x, maxDen = 10000, tol = 1e-10) {
+    if (!isFinite(x)) return null;
+    const sign = x < 0 ? -1 : 1;
+    const val = Math.abs(x);
+    if (Math.abs(val - Math.round(val)) < tol) {
+      return { num: sign * Math.round(val), den: 1 };
+    }
+
+    let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+    let b = val;
+    for (let iter = 0; iter < 30; iter++) {
+      const a = Math.floor(b);
+      let aux = h1; h1 = a * h1 + h2; h2 = aux;
+      aux = k1; k1 = a * k1 + k2; k2 = aux;
+      if (k1 > maxDen) break;
+      if (Math.abs(val - h1 / k1) < tol) {
+        const g = gcd(h1, k1);
+        return { num: sign * (h1 / g), den: k1 / g };
+      }
+      const rem = b - a;
+      if (rem < 1e-14) break;
+      b = 1 / rem;
+    }
+    return null;
+  }
+
+  function simplifyRadicalInt(n) {
+    let outside = 1;
+    let inside = n;
+    for (let d = 2; d * d <= inside; d++) {
+      while (inside % (d * d) === 0) {
+        outside *= d;
+        inside /= (d * d);
+      }
+    }
+    return { outside, inside };
+  }
+
+  const SQUAREFREE_RADICANDS = [
+    2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 26, 29, 30
+  ];
+
+  function formatExactValue(val, includePi = true) {
+    if (Math.abs(val) < 1e-12) return '0';
+    const signStr = val < 0 ? '-' : '';
+    const absVal = Math.abs(val);
+
+    // 1. Check Rational (p / q)
+    const rat = toRational(val, 10000, 1e-10);
+    if (rat) {
+      return rat.den === 1 ? `${rat.num}` : `${rat.num}/${rat.den}`;
+    }
+
+    // 2. Check Radian Multiples of Pi (p*π / q)
+    if (includePi) {
+      const piRatio = toRational(val / Math.PI, 360, 1e-10);
+      if (piRatio && piRatio.num !== 0) {
+        const absNum = Math.abs(piRatio.num);
+        const piSign = piRatio.num < 0 ? '-' : '';
+        const numPart = absNum === 1 ? 'π' : `${absNum}π`;
+        return piRatio.den === 1 ? `${piSign}${numPart}` : `${piSign}${numPart}/${piRatio.den}`;
+      }
+    }
+
+    // 3. Check Single Quadratic Radicals: (a * √b) / c
+    for (let den = 1; den <= 24; den++) {
+      const scaledSq = Math.pow(absVal * den, 2);
+      const nearestInt = Math.round(scaledSq);
+      if (nearestInt > 1 && nearestInt <= 50000 && Math.abs(scaledSq - nearestInt) < 1e-8) {
+        const { outside, inside } = simplifyRadicalInt(nearestInt);
+        if (inside === 1) continue;
+        const g = gcd(outside, den);
+        const numCoeff = outside / g;
+        const finalDen = den / g;
+        const radPart = numCoeff === 1 ? `√${inside}` : `${numCoeff}√${inside}`;
+        return finalDen === 1 ? `${signStr}${radPart}` : `${signStr}${radPart}/${finalDen}`;
+      }
+    }
+
+    // 4. Check Compound Quadratic Surds: (a ± b√d) / c  (e.g. (1 + √5)/2, 2 - √3)
+    for (const d of SQUAREFREE_RADICANDS) {
+      const sqrtD = Math.sqrt(d);
+      for (let c = 1; c <= 12; c++) {
+        const target = val * c;
+        for (let b = -12; b <= 12; b++) {
+          if (b === 0) continue;
+          const remA = target - b * sqrtD;
+          const a = Math.round(remA);
+          if (Math.abs(a) >= 1 && Math.abs(a) <= 24 && Math.abs(remA - a) < 1e-8) {
+            const g = gcdThree(a, b, c);
+            const sa = a / g;
+            const sb = b / g;
+            const sc = c / g;
+            const absB = Math.abs(sb);
+            const opSign = sb > 0 ? ' + ' : ' − ';
+            const bTerm = absB === 1 ? `√${d}` : `${absB}√${d}`;
+            const numStr = `${sa}${opSign}${bTerm}`;
+            return sc === 1 ? numStr : `(${numStr})/${sc}`;
+          }
+        }
+      }
+    }
+
+    // 5. Check Two-Term Radicals: (√d1 ± √d2) / c  (e.g. (√6 + √2)/4, √2 + √3)
+    for (let i = 0; i < SQUAREFREE_RADICANDS.length; i++) {
+      for (let j = i + 1; j < SQUAREFREE_RADICANDS.length; j++) {
+        const d1 = SQUAREFREE_RADICANDS[i];
+        const d2 = SQUAREFREE_RADICANDS[j];
+        const s1 = Math.sqrt(d1);
+        const s2 = Math.sqrt(d2);
+        for (let c = 1; c <= 8; c++) {
+          const candidates = [
+            { num: s1 + s2, str: `√${d1} + √${d2}` },
+            { num: s1 - s2, str: `√${d1} − √${d2}` },
+            { num: s2 - s1, str: `√${d2} − √${d1}` },
+            { num: -s1 - s2, str: `−√${d1} − √${d2}` }
+          ];
+          for (const cand of candidates) {
+            if (Math.abs(val * c - cand.num) < 1e-8) {
+              return c === 1 ? cand.str : `(${cand.str})/${c}`;
+            }
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
   // --- MATRIX CALCULATOR LOGIC ---
   const MAX_SIZE = 6;
   let sessionPin = null;
@@ -762,6 +949,8 @@
   let fullscreenActive = false;
   let violations = [];
   let lastResultMatrix = null;
+  let lastScalarResult = null; // { label: string, val: number }
+  let matrixExactMode = true;
 
   ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
     const sel = document.getElementById(id);
@@ -774,6 +963,17 @@
     }
   });
 
+  function parseMatrixCell(rawStr) {
+    const s = String(rawStr || '').trim();
+    if (!s) return 0;
+    if (/^[+-]?\d+(\.\d+)?\s*\/\s*[+-]?\d+(\.\d+)?$/.test(s)) {
+      const [num, den] = s.split('/').map(Number);
+      return den !== 0 ? num / den : 0;
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
   function buildGrid(name) {
     const r = parseInt(document.getElementById(`rows${name}`).value);
     const c = parseInt(document.getElementById(`cols${name}`).value);
@@ -784,9 +984,8 @@
     for (let i = 0; i < r; i++) {
       for (let j = 0; j < c; j++) {
         const inp = document.createElement('input');
-        inp.type = 'number';
+        inp.type = 'text';
         inp.inputMode = 'decimal';
-        inp.step = 'any';
         inp.value = '0';
         inp.id = `${name}_${i}_${j}`;
         inp.onfocus = () => inp.select();
@@ -802,11 +1001,31 @@
     for (let i = 0; i < r; i++) {
       const row = [];
       for (let j = 0; j < c; j++) {
-        row.push(parseFloat(document.getElementById(`${name}_${i}_${j}`).value) || 0);
+        row.push(parseMatrixCell(document.getElementById(`${name}_${i}_${j}`).value));
       }
       mat.push(row);
     }
     return mat;
+  }
+
+  function formatMatrixEntry(val) {
+    const cleanNum = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(4));
+    if (!matrixExactMode) return `${cleanNum}`;
+    const exact = formatExactValue(val, false);
+    return exact || `${cleanNum}`;
+  }
+
+  function toggleMatrixExactMode() {
+    matrixExactMode = !matrixExactMode;
+    document.getElementById('btnMatrixExactToggle').textContent = matrixExactMode
+      ? 'Mode: Exact (S⇔D)'
+      : 'Mode: Decimal (S⇔D)';
+
+    if (lastResultMatrix) {
+      renderMatrix(lastResultMatrix);
+    } else if (lastScalarResult) {
+      renderScalar(lastScalarResult.label, lastScalarResult.val);
+    }
   }
 
   function storeResult(targetName) {
@@ -819,8 +1038,14 @@
 
     for (let i = 0; i < r; i++) {
       for (let j = 0; j < c; j++) {
-        const clean = Math.abs(lastResultMatrix[i][j]) < 1e-10 ? 0 : Number(lastResultMatrix[i][j].toFixed(6));
-        document.getElementById(`${targetName}_${i}_${j}`).value = clean;
+        const val = lastResultMatrix[i][j];
+        const rat = toRational(val, 10000, 1e-10);
+        if (matrixExactMode && rat && rat.den !== 1) {
+          document.getElementById(`${targetName}_${i}_${j}`).value = `${rat.num}/${rat.den}`;
+        } else {
+          const clean = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(6));
+          document.getElementById(`${targetName}_${i}_${j}`).value = clean;
+        }
       }
     }
   }
@@ -860,6 +1085,18 @@
     return M[0].map((_, c) => M.map(r => r[c]));
   }
 
+  function renderScalar(label, val) {
+    lastResultMatrix = null;
+    lastScalarResult = { label, val };
+    document.getElementById('storeActions').style.display = 'none';
+    const formatted = formatMatrixEntry(val);
+    const dec = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(6));
+    const subNote = (matrixExactMode && formatted !== `${dec}`)
+      ? ` <span style="color: var(--muted); font-size: 0.9rem;">(≈ ${dec})</span>`
+      : '';
+    document.getElementById('output').innerHTML = `<strong>${label} =</strong> ${formatted}${subNote}`;
+  }
+
   function calculate(op) {
     const A = getMatrix('A');
     const B = getMatrix('B');
@@ -868,6 +1105,7 @@
     const storeActions = document.getElementById('storeActions');
 
     lastResultMatrix = null;
+    lastScalarResult = null;
     storeActions.style.display = 'none';
 
     try {
@@ -892,11 +1130,11 @@
       } else if (op === 'detA') {
         if (A.length !== A[0].length) throw "Determinant requires a square matrix.";
         opLabel.textContent = '(Determinant of A)';
-        out.innerHTML = `<strong>det(A) =</strong> ${Number(determinant(A).toFixed(6))}`;
+        renderScalar('det(A)', determinant(A));
       } else if (op === 'detB') {
         if (B.length !== B[0].length) throw "Determinant requires a square matrix.";
         opLabel.textContent = '(Determinant of B)';
-        out.innerHTML = `<strong>det(B) =</strong> ${Number(determinant(B).toFixed(6))}`;
+        renderScalar('det(B)', determinant(B));
       } else if (op === 'invA') {
         if (A.length !== A[0].length) throw "Inverse requires a square matrix.";
         opLabel.textContent = '(Inverse of A)';
@@ -972,13 +1210,13 @@
 
   function renderMatrix(M) {
     lastResultMatrix = M;
+    lastScalarResult = null;
     document.getElementById('storeActions').style.display = 'flex';
     let html = '<table class="result-table">';
     M.forEach(row => {
       html += '<tr>';
       row.forEach(val => {
-        const clean = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(4));
-        html += `<td>${clean}</td>`;
+        html += `<td>${formatMatrixEntry(val)}</td>`;
       });
       html += '</tr>';
     });
@@ -1232,13 +1470,41 @@
 
   // --- SCIENTIFIC CALCULATOR ENGINE ---
   let angleMode = 'DEG';
+  let exactMode = true;
   let lastSciAns = 0;
+  let lastSciExact = '0';
+  let lastSciDecimal = '0';
   let sciHistory = [];
 
   function setAngleMode(mode) {
     angleMode = mode;
     document.getElementById('btnDeg').classList.toggle('active', mode === 'DEG');
     document.getElementById('btnRad').classList.toggle('active', mode === 'RAD');
+  }
+
+  function toggleExactMode() {
+    exactMode = !exactMode;
+    const btn = document.getElementById('btnExactToggle');
+    btn.textContent = exactMode ? 'Mode: Exact (S⇔D)' : 'Mode: Decimal (S⇔D)';
+    updateSciDisplay();
+  }
+
+  function updateSciDisplay() {
+    const resEl = document.getElementById('sciResultDisplay');
+    const altEl = document.getElementById('sciAltDisplay');
+
+    if (lastSciExact && lastSciExact !== lastSciDecimal) {
+      if (exactMode) {
+        resEl.textContent = lastSciExact;
+        altEl.textContent = `≈ ${lastSciDecimal}`;
+      } else {
+        resEl.textContent = lastSciDecimal;
+        altEl.textContent = `Exact: ${lastSciExact}`;
+      }
+    } else {
+      resEl.textContent = lastSciDecimal;
+      altEl.textContent = '';
+    }
   }
 
   function sciInsert(token) {
@@ -1267,6 +1533,9 @@
 
   function sciClear() {
     document.getElementById('sciExprInput').value = '';
+    lastSciExact = '0';
+    lastSciDecimal = '0';
+    document.getElementById('sciAltDisplay').textContent = '';
     document.getElementById('sciResultDisplay').textContent = '0';
     document.getElementById('sciResultDisplay').style.color = '#6ee7b7';
     document.getElementById('sciExprInput').focus();
@@ -1275,6 +1544,7 @@
   function sciEvaluate() {
     const raw = document.getElementById('sciExprInput').value.trim();
     const resEl = document.getElementById('sciResultDisplay');
+    const altEl = document.getElementById('sciAltDisplay');
     if (!raw) return;
 
     try {
@@ -1283,9 +1553,9 @@
         .replace(/÷/g, '/')
         .replace(/−/g, '-')
         .replace(/π/g, 'pi')
+        .replace(/√\(/g, 'sqrt(')
         .replace(/\bAns\b/gi, `(${lastSciAns})`);
 
-      // Implicit multiplication: 2pi -> 2*pi, 2(3+4) -> 2*(3+4), (2)(3) -> (2)*(3), 2sin(30) -> 2*sin(30)
       expr = expr
         .replace(/(\d)(pi|e\b|\(|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
         .replace(/(\))(\d|\(|pi|e\b|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
@@ -1350,16 +1620,23 @@
       }
 
       const cleanVal = Math.abs(val) < 1e-12 ? 0 : Number(val.toPrecision(12));
-      lastSciAns = cleanVal;
-      document.getElementById('ansPreview').textContent = cleanVal;
-      resEl.style.color = '#6ee7b7';
-      resEl.textContent = cleanVal;
+      const exactStr = formatExactValue(val, true);
 
-      sciHistory.unshift({ expr: raw, val: cleanVal });
+      lastSciAns = cleanVal;
+      lastSciDecimal = `${cleanVal}`;
+      lastSciExact = exactStr || `${cleanVal}`;
+
+      document.getElementById('ansPreview').textContent = lastSciExact;
+      resEl.style.color = '#6ee7b7';
+      updateSciDisplay();
+
+      const histLabel = (exactStr && exactStr !== `${cleanVal}`) ? `${exactStr}  (≈ ${cleanVal})` : `${cleanVal}`;
+      sciHistory.unshift({ expr: raw, val: cleanVal, label: histLabel });
       if (sciHistory.length > 25) sciHistory.pop();
       renderSciHistory();
     } catch (e) {
       resEl.style.color = '#fca5a5';
+      altEl.textContent = '';
       resEl.textContent = e.message === 'Undefined' ? 'Undefined' : 'Syntax Error';
     }
   }
@@ -1373,7 +1650,7 @@
     container.innerHTML = sciHistory.map(item => `
       <div class="sci-hist-item" onclick="sciInsert('${item.val}')">
         <div class="sci-hist-expr">${item.expr}</div>
-        <div class="sci-hist-val">= ${item.val}</div>
+        <div class="sci-hist-val">= ${item.label}</div>
       </div>
     `).join('');
   }
