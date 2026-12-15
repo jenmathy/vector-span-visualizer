@@ -96,13 +96,13 @@
       color: var(--muted);
     }
 
-    select, input[type="number"], input[type="password"] {
+    select, input[type="number"], input[type="password"], input[type="text"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 0.4rem 0.5rem;
-      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      padding: 0.45rem 0.6rem;
+      font-size: 16px;
     }
 
     .matrix-grid {
@@ -189,6 +189,34 @@
       min-width: 60px;
     }
 
+    /* Custom PIN Modal (Preserves Chrome Fullscreen User Gesture) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      z-index: 9000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .modal-card h3 { margin: 0; font-size: 1.2rem; }
+    .modal-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .modal-card input { width: 100%; }
+    .modal-error { color: #fca5a5; font-size: 0.85rem; min-height: 1.1rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+
     /* Lockdown Warning Overlay */
     #violationOverlay {
       display: none;
@@ -205,7 +233,6 @@
     #violationOverlay h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
     #violationOverlay p { max-width: 500px; font-size: 1.05rem; margin-bottom: 1.25rem; }
 
-    /* Mobile Screen Adjustments */
     @media (max-width: 768px) {
       main {
         grid-template-columns: 1fr;
@@ -228,8 +255,9 @@
     <strong>Matrix Calculator</strong>
     <span id="modeBadge" class="status-badge">Practice Mode</span>
   </div>
-  <div>
-    <button id="lockdownToggleBtn" class="danger" onclick="toggleLockdown()">Start Test Lockdown</button>
+  <div style="display: flex; gap: 0.5rem; align-items: center;">
+    <button id="forceFullscreenBtn" class="secondary" style="display: none;" onclick="enterFullscreenNow()">Enter Fullscreen</button>
+    <button id="lockdownToggleBtn" class="danger" onclick="openPinModal()">Start Test Lockdown</button>
   </div>
 </header>
 
@@ -301,26 +329,51 @@
   </div>
 </main>
 
+<!-- Custom PIN Modal -->
+<div id="pinModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 id="modalTitle">Start Test Lockdown</h3>
+    <p id="modalDesc">Create a session Proctor PIN (not stored in page source).</p>
+    <input type="password" id="pinInput1" placeholder="Enter PIN" autocomplete="off" />
+    <input type="password" id="pinInput2" placeholder="Confirm PIN" autocomplete="off" />
+    <div id="modalError" class="modal-error"></div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closePinModal()">Cancel</button>
+      <button id="modalSubmitBtn" class="danger" onclick="submitPinModal()">Lock & Start Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Session Summary Modal -->
+<div id="summaryModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>Test Session Ended</h3>
+    <p id="summaryText" style="white-space: pre-line; color: var(--text);"></p>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('summaryModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- Violation Screen -->
 <div id="violationOverlay">
   <h1>⚠️ Lockdown Violation Detected</h1>
   <p id="violationReason">You left the test screen or switched apps during an active test session.</p>
   <p><strong>Violations logged: <span id="overlayCount">0</span></strong></p>
   <button onclick="resumeTest()" style="background: white; color: #7f1d1d; font-size: 1rem; padding: 0.75rem 1.5rem;">
-    Resume Test
+    Return to Fullscreen & Resume
   </button>
 </div>
 
 <script>
   // --- CONFIGURATION ---
   const MAX_SIZE = 6;
-  let sessionPin = null; // Set dynamically when test begins
+  let sessionPin = null;
   let isLocked = false;
-  let fullscreenSupported = false;
+  let fullscreenActive = false;
   let violations = [];
   let lastResultMatrix = null;
 
-  // Initialize dimension dropdowns
   ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
     const sel = document.getElementById(id);
     for (let i = 1; i <= MAX_SIZE; i++) {
@@ -347,7 +400,7 @@
         inp.step = 'any';
         inp.value = '0';
         inp.id = `${name}_${i}_${j}`;
-        inp.onfocus = () => inp.select(); // Highlights 0 on tap for faster mobile entry
+        inp.onfocus = () => inp.select();
         container.appendChild(inp);
       }
     }
@@ -545,46 +598,99 @@
     document.getElementById('output').innerHTML = html;
   }
 
-  // --- LOCKDOWN ENGINE (Desktop + iOS/Android Fallback) ---
-  async function toggleLockdown() {
-    if (!isLocked) {
-      const chosenPin = prompt("Create a Proctor PIN for this test session (do not share with students):");
-      if (!chosenPin || !chosenPin.trim()) return;
+  // --- CUSTOM MODAL & LOCKDOWN ENGINE ---
+  function openPinModal() {
+    const p1 = document.getElementById('pinInput1');
+    const p2 = document.getElementById('pinInput2');
+    const err = document.getElementById('modalError');
+    p1.value = '';
+    p2.value = '';
+    err.textContent = '';
 
-      const confirmPin = prompt("Re-enter the Proctor PIN to confirm:");
-      if (chosenPin.trim() !== (confirmPin || "").trim()) {
-        alert("PINs did not match. Lockdown cancelled.");
+    if (!isLocked) {
+      document.getElementById('modalTitle').textContent = 'Start Test Lockdown';
+      document.getElementById('modalDesc').textContent = 'Create a Proctor PIN for this test session (not stored in page source).';
+      p2.style.display = 'block';
+      document.getElementById('modalSubmitBtn').textContent = 'Lock & Start Test';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Unlock Calculator';
+      document.getElementById('modalDesc').textContent = 'Enter the session Proctor PIN to end Test Lockdown.';
+      p2.style.display = 'none';
+      document.getElementById('modalSubmitBtn').textContent = 'Unlock';
+    }
+
+    document.getElementById('pinModal').style.display = 'flex';
+    p1.focus();
+  }
+
+  function closePinModal() {
+    document.getElementById('pinModal').style.display = 'none';
+  }
+
+  // Allow pressing Enter inside the PIN modal to submit
+  ['pinInput1', 'pinInput2'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitPinModal();
+    });
+  });
+
+  function submitPinModal() {
+    const p1 = document.getElementById('pinInput1').value.trim();
+    const p2 = document.getElementById('pinInput2').value.trim();
+    const err = document.getElementById('modalError');
+
+    if (!isLocked) {
+      if (!p1) {
+        err.textContent = 'Please enter a PIN.';
+        return;
+      }
+      if (p1 !== p2) {
+        err.textContent = 'PINs do not match. Try again.';
         return;
       }
 
-      // Attempt fullscreen (works on Desktop, Android, iPad; falls back gracefully on iPhone)
-      try {
-        if (document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-          fullscreenSupported = true;
-        }
-      } catch (e) {
-        fullscreenSupported = false;
-      }
-
-      sessionPin = chosenPin.trim();
+      sessionPin = p1;
       isLocked = true;
       violations = [];
+      closePinModal();
       updateLockUI();
+
+      // Trigger fullscreen directly from this button click
+      enterFullscreenNow();
     } else {
-      const pin = prompt("Enter the session Proctor PIN to end Test Lockdown:");
-      if (pin !== null && pin.trim() === sessionPin) {
+      if (p1 === sessionPin) {
         isLocked = false;
         sessionPin = null;
+        fullscreenActive = false;
+        closePinModal();
         if (document.fullscreenElement) {
-          try { await document.exitFullscreen(); } catch (e) {}
+          document.exitFullscreen().catch(() => {});
         }
         updateLockUI();
-        alert(`Test session ended.\nTotal Violations Logged: ${violations.length}\n` +
-              (violations.length ? violations.join('\n') : "Clean session."));
-      } else if (pin !== null) {
-        alert("Incorrect Proctor PIN.");
+
+        const report = violations.length
+          ? `Total Violations Logged: ${violations.length}\n\n${violations.join('\n')}`
+          : 'Total Violations Logged: 0\nClean session!';
+        document.getElementById('summaryText').textContent = report;
+        document.getElementById('summaryModal').style.display = 'flex';
+      } else {
+        err.textContent = 'Incorrect Proctor PIN.';
       }
+    }
+  }
+
+  function enterFullscreenNow() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      req.call(el).then(() => {
+        fullscreenActive = true;
+        document.getElementById('forceFullscreenBtn').style.display = 'none';
+      }).catch(() => {
+        // Lockdown still remains active via visibilitychange even if fullscreen is blocked
+        fullscreenActive = false;
+        document.getElementById('forceFullscreenBtn').style.display = 'inline-block';
+      });
     }
   }
 
@@ -592,6 +698,7 @@
     const badge = document.getElementById('modeBadge');
     const btn = document.getElementById('lockdownToggleBtn');
     const counter = document.getElementById('violationCounter');
+    const fsBtn = document.getElementById('forceFullscreenBtn');
 
     if (isLocked) {
       badge.textContent = "🔒 TEST LOCKDOWN ACTIVE";
@@ -603,6 +710,7 @@
       badge.classList.remove('locked');
       btn.textContent = "Start Test Lockdown";
       counter.textContent = "";
+      fsBtn.style.display = 'none';
       document.getElementById('violationOverlay').style.display = 'none';
     }
   }
@@ -617,32 +725,23 @@
     document.getElementById('violationOverlay').style.display = 'flex';
   }
 
-  async function resumeTest() {
-    if (fullscreenSupported && document.documentElement.requestFullscreen) {
-      try {
-        await document.documentElement.requestFullscreen();
-      } catch (e) {
-        // Proceed even if browser blocks re-entering fullscreen
-      }
-    }
+  function resumeTest() {
     document.getElementById('violationOverlay').style.display = 'none';
+    enterFullscreenNow();
   }
 
-  // Detect tab switch, app switch, or screen lock (works across iOS, Android, and Desktop)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && isLocked) {
-      logViolation("Switched browser tab, switched apps, or locked screen.");
+      logViolation("Switched browser tab, switched apps, or minimized window.");
     }
   });
 
-  // Detect exiting fullscreen on devices that support it
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && isLocked && fullscreenSupported) {
+    if (!document.fullscreenElement && isLocked && fullscreenActive) {
       logViolation("Exited fullscreen mode.");
     }
   });
 
-  // Block context menu / long-press copy menu during lockdown
   document.addEventListener('contextmenu', e => {
     if (isLocked) e.preventDefault();
   });
@@ -659,7 +758,6 @@
     }
   });
 
-  // Initialize default 3x3 grids
   buildGrid('A');
   buildGrid('B');
 </script>
