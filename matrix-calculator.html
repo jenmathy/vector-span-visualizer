@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrix & Graphing Calculator — Test Mode Ready</title>
+  <title>Matrix, Graphing & Scientific Calculator — Test Mode Ready</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -47,6 +47,7 @@
 
     .nav-tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 0.35rem;
       background: var(--bg);
       padding: 0.25rem;
@@ -101,6 +102,14 @@
       display: none;
       grid-template-columns: 320px 1fr;
       gap: 1.25rem;
+    }
+
+    .sci-layout {
+      display: none;
+      grid-template-columns: 1fr 300px;
+      gap: 1.25rem;
+      max-width: 860px;
+      margin: 0 auto;
     }
 
     .card {
@@ -282,6 +291,114 @@
       line-height: 1.45;
     }
 
+    /* Scientific Calculator Styles */
+    .sci-display {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .sci-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .angle-toggle {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--panel);
+      padding: 0.15rem;
+      border-radius: 6px;
+    }
+    .angle-toggle button {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      background: transparent;
+      color: var(--muted);
+    }
+    .angle-toggle button.active {
+      background: var(--accent);
+      color: white;
+    }
+    #sciExprInput {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.15rem;
+      padding: 0.25rem 0;
+      outline: none;
+    }
+    #sciResultDisplay {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      min-height: 2rem;
+      overflow-x: auto;
+    }
+    .sci-keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+    }
+    .sci-keypad button {
+      padding: 0.65rem 0.35rem;
+      font-size: 0.92rem;
+      border-radius: 7px;
+    }
+    .sci-keypad button.fn-btn {
+      background: #273549;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .sci-keypad button.fn-btn:hover {
+      background: #334155;
+    }
+    .sci-keypad button.num-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      font-size: 1.05rem;
+    }
+    .sci-keypad button.num-btn:hover {
+      background: #1e293b;
+    }
+    .sci-keypad button.op-btn {
+      background: #1d4ed8;
+    }
+    .sci-keypad button.op-btn:hover {
+      background: #2563eb;
+    }
+    .sci-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 390px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    .sci-hist-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      cursor: pointer;
+    }
+    .sci-hist-item:hover {
+      border-color: var(--accent);
+    }
+    .sci-hist-expr { color: var(--muted); word-break: break-all; }
+    .sci-hist-val { color: #6ee7b7; font-weight: 700; text-align: right; margin-top: 0.2rem; }
+
     /* Custom PIN Modal */
     .modal-backdrop {
       display: none;
@@ -327,7 +444,7 @@
     #violationOverlay p { max-width: 500px; font-size: 1.05rem; margin-bottom: 1.25rem; }
 
     @media (max-width: 820px) {
-      .matrix-layout, .graph-layout {
+      .matrix-layout, .graph-layout, .sci-layout {
         grid-template-columns: 1fr;
       }
       .group-label {
@@ -351,8 +468,9 @@
       ← Vector Span Visualizer
     </a>
     <div class="nav-tabs">
-      <button id="tabMatrix" class="nav-tab active" onclick="switchMode('matrix')">Matrix Calculator</button>
-      <button id="tabGraph" class="nav-tab" onclick="switchMode('graph')">Graphing Calculator</button>
+      <button id="tabMatrix" class="nav-tab active" onclick="switchMode('matrix')">Matrix</button>
+      <button id="tabGraph" class="nav-tab" onclick="switchMode('graph')">Graphing</button>
+      <button id="tabSci" class="nav-tab" onclick="switchMode('sci')">Scientific</button>
     </div>
     <span id="modeBadge" class="status-badge">Practice Mode</span>
   </div>
@@ -488,6 +606,85 @@
       <canvas id="graphCanvas"></canvas>
     </div>
   </div>
+
+  <!-- ==================== SCIENTIFIC CALCULATOR VIEW ==================== -->
+  <div id="sciView" class="sci-layout">
+    <div class="card">
+      <div class="sci-display">
+        <div class="sci-top-bar">
+          <div class="angle-toggle">
+            <button id="btnDeg" class="active" onclick="setAngleMode('DEG')">DEG</button>
+            <button id="btnRad" onclick="setAngleMode('RAD')">RAD</button>
+          </div>
+          <span>Ans = <strong id="ansPreview">0</strong></span>
+        </div>
+        <input type="text" id="sciExprInput" placeholder="Type or tap expression (e.g. sin(30) + 2^3)" autocomplete="off" />
+        <div id="sciResultDisplay">0</div>
+      </div>
+
+      <div class="sci-keypad">
+        <!-- Row 1: Inverse Trig & Logs -->
+        <button class="fn-btn" onclick="sciInsert('asin(')">sin⁻¹</button>
+        <button class="fn-btn" onclick="sciInsert('acos(')">cos⁻¹</button>
+        <button class="fn-btn" onclick="sciInsert('atan(')">tan⁻¹</button>
+        <button class="fn-btn" onclick="sciInsert('10^(')">10ˣ</button>
+        <button class="fn-btn" onclick="sciInsert('e^(')">eˣ</button>
+
+        <!-- Row 2: Trig & Logs -->
+        <button class="fn-btn" onclick="sciInsert('sin(')">sin</button>
+        <button class="fn-btn" onclick="sciInsert('cos(')">cos</button>
+        <button class="fn-btn" onclick="sciInsert('tan(')">tan</button>
+        <button class="fn-btn" onclick="sciInsert('log(')">log</button>
+        <button class="fn-btn" onclick="sciInsert('ln(')">ln</button>
+
+        <!-- Row 3: Powers, Roots, Parens -->
+        <button class="fn-btn" onclick="sciInsert('^2')">x²</button>
+        <button class="fn-btn" onclick="sciInsert('^')">xʸ</button>
+        <button class="fn-btn" onclick="sciInsert('sqrt(')">√</button>
+        <button class="fn-btn" onclick="sciInsert('(')">(</button>
+        <button class="fn-btn" onclick="sciInsert(')')">)</button>
+
+        <!-- Row 4: 7 8 9 DEL AC -->
+        <button class="num-btn" onclick="sciInsert('7')">7</button>
+        <button class="num-btn" onclick="sciInsert('8')">8</button>
+        <button class="num-btn" onclick="sciInsert('9')">9</button>
+        <button class="secondary" onclick="sciBackspace()">DEL</button>
+        <button class="danger" onclick="sciClear()">AC</button>
+
+        <!-- Row 5: 4 5 6 * / -->
+        <button class="num-btn" onclick="sciInsert('4')">4</button>
+        <button class="num-btn" onclick="sciInsert('5')">5</button>
+        <button class="num-btn" onclick="sciInsert('6')">6</button>
+        <button class="op-btn" onclick="sciInsert('*')">×</button>
+        <button class="op-btn" onclick="sciInsert('/')">÷</button>
+
+        <!-- Row 6: 1 2 3 + - -->
+        <button class="num-btn" onclick="sciInsert('1')">1</button>
+        <button class="num-btn" onclick="sciInsert('2')">2</button>
+        <button class="num-btn" onclick="sciInsert('3')">3</button>
+        <button class="op-btn" onclick="sciInsert('+')">+</button>
+        <button class="op-btn" onclick="sciInsert('-')">−</button>
+
+        <!-- Row 7: 0 . pi e = -->
+        <button class="num-btn" onclick="sciInsert('0')">0</button>
+        <button class="num-btn" onclick="sciInsert('.')">.</button>
+        <button class="fn-btn" onclick="sciInsert('pi')">π</button>
+        <button class="fn-btn" onclick="sciInsert('Ans')">Ans</button>
+        <button style="background: var(--success); color: #052e16;" onclick="sciEvaluate()">=</button>
+      </div>
+    </div>
+
+    <!-- Tape History -->
+    <div class="card">
+      <h2>
+        History
+        <button class="secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="clearSciHistory()">Clear</button>
+      </h2>
+      <div id="sciHistory" class="sci-history-list">
+        <div style="color: var(--muted); font-size: 0.85rem;">Evaluated expressions appear here. Tap any entry to reuse its result.</div>
+      </div>
+    </div>
+  </div>
 </main>
 
 <!-- Custom PIN Modal -->
@@ -531,21 +728,30 @@
   function switchMode(mode) {
     const matrixView = document.getElementById('matrixView');
     const graphView = document.getElementById('graphView');
+    const sciView = document.getElementById('sciView');
     const tabMatrix = document.getElementById('tabMatrix');
     const tabGraph = document.getElementById('tabGraph');
+    const tabSci = document.getElementById('tabSci');
+
+    matrixView.style.display = 'none';
+    graphView.style.display = 'none';
+    sciView.style.display = 'none';
+    tabMatrix.classList.remove('active');
+    tabGraph.classList.remove('active');
+    tabSci.classList.remove('active');
 
     if (mode === 'matrix') {
       matrixView.style.display = 'grid';
-      graphView.style.display = 'none';
       tabMatrix.classList.add('active');
-      tabGraph.classList.remove('active');
-    } else {
-      matrixView.style.display = 'none';
+    } else if (mode === 'graph') {
       graphView.style.display = 'grid';
-      tabMatrix.classList.remove('active');
       tabGraph.classList.add('active');
       resizeCanvas();
       drawGraph();
+    } else if (mode === 'sci') {
+      sciView.style.display = 'grid';
+      tabSci.classList.add('active');
+      document.getElementById('sciExprInput').focus();
     }
   }
 
@@ -1021,6 +1227,166 @@
     if (document.getElementById('graphView').style.display === 'grid') {
       resizeCanvas();
       drawGraph();
+    }
+  });
+
+  // --- SCIENTIFIC CALCULATOR ENGINE ---
+  let angleMode = 'DEG';
+  let lastSciAns = 0;
+  let sciHistory = [];
+
+  function setAngleMode(mode) {
+    angleMode = mode;
+    document.getElementById('btnDeg').classList.toggle('active', mode === 'DEG');
+    document.getElementById('btnRad').classList.toggle('active', mode === 'RAD');
+  }
+
+  function sciInsert(token) {
+    const inp = document.getElementById('sciExprInput');
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+    const cursor = start + token.length;
+    inp.focus();
+    inp.setSelectionRange(cursor, cursor);
+  }
+
+  function sciBackspace() {
+    const inp = document.getElementById('sciExprInput');
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    if (start !== end) {
+      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+      inp.setSelectionRange(start, start);
+    } else if (start > 0) {
+      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+      inp.setSelectionRange(start - 1, start - 1);
+    }
+    inp.focus();
+  }
+
+  function sciClear() {
+    document.getElementById('sciExprInput').value = '';
+    document.getElementById('sciResultDisplay').textContent = '0';
+    document.getElementById('sciResultDisplay').style.color = '#6ee7b7';
+    document.getElementById('sciExprInput').focus();
+  }
+
+  function sciEvaluate() {
+    const raw = document.getElementById('sciExprInput').value.trim();
+    const resEl = document.getElementById('sciResultDisplay');
+    if (!raw) return;
+
+    try {
+      let expr = raw
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/π/g, 'pi')
+        .replace(/\bAns\b/gi, `(${lastSciAns})`);
+
+      // Implicit multiplication: 2pi -> 2*pi, 2(3+4) -> 2*(3+4), (2)(3) -> (2)*(3), 2sin(30) -> 2*sin(30)
+      expr = expr
+        .replace(/(\d)(pi|e\b|\(|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
+        .replace(/(\))(\d|\(|pi|e\b|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
+        .replace(/\b(pi)\s*\(/gi, '$1*(');
+
+      const trigHelpers = {
+        _sin: x => Math.sin(angleMode === 'DEG' ? (x * Math.PI) / 180 : x),
+        _cos: x => Math.cos(angleMode === 'DEG' ? (x * Math.PI) / 180 : x),
+        _tan: x => {
+          if (angleMode === 'DEG' && Math.abs((x % 180) - 90) < 1e-12) return NaN;
+          return Math.tan(angleMode === 'DEG' ? (x * Math.PI) / 180 : x);
+        },
+        _asin: x => {
+          const r = Math.asin(x);
+          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
+        },
+        _acos: x => {
+          const r = Math.acos(x);
+          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
+        },
+        _atan: x => {
+          const r = Math.atan(x);
+          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
+        }
+      };
+
+      expr = expr
+        .replace(/\^/g, '**')
+        .replace(/\basin\b/gi, '_asin')
+        .replace(/\bacos\b/gi, '_acos')
+        .replace(/\batan\b/gi, '_atan')
+        .replace(/\bsin\b/gi, '_sin')
+        .replace(/\bcos\b/gi, '_cos')
+        .replace(/\btan\b/gi, '_tan')
+        .replace(/\bsqrt\b/gi, 'Math.sqrt')
+        .replace(/\babs\b/gi, 'Math.abs')
+        .replace(/\bln\b/gi, 'Math.log')
+        .replace(/\blog\b/gi, 'Math.log10')
+        .replace(/\bpi\b/gi, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E');
+
+      const sanitized = expr
+        .replace(/_(asin|acos|atan|sin|cos|tan)/g, '')
+        .replace(/Math\.(sqrt|abs|log10|log|PI|E)/g, '');
+
+      if (/[^0-9+\-*/().,\s]/.test(sanitized)) {
+        throw new Error('Syntax Error');
+      }
+
+      const fn = new Function('_sin', '_cos', '_tan', '_asin', '_acos', '_atan', `return ${expr};`);
+      const val = fn(
+        trigHelpers._sin,
+        trigHelpers._cos,
+        trigHelpers._tan,
+        trigHelpers._asin,
+        trigHelpers._acos,
+        trigHelpers._atan
+      );
+
+      if (typeof val !== 'number' || isNaN(val) || !isFinite(val)) {
+        throw new Error('Undefined');
+      }
+
+      const cleanVal = Math.abs(val) < 1e-12 ? 0 : Number(val.toPrecision(12));
+      lastSciAns = cleanVal;
+      document.getElementById('ansPreview').textContent = cleanVal;
+      resEl.style.color = '#6ee7b7';
+      resEl.textContent = cleanVal;
+
+      sciHistory.unshift({ expr: raw, val: cleanVal });
+      if (sciHistory.length > 25) sciHistory.pop();
+      renderSciHistory();
+    } catch (e) {
+      resEl.style.color = '#fca5a5';
+      resEl.textContent = e.message === 'Undefined' ? 'Undefined' : 'Syntax Error';
+    }
+  }
+
+  function renderSciHistory() {
+    const container = document.getElementById('sciHistory');
+    if (!sciHistory.length) {
+      container.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Evaluated expressions appear here. Tap any entry to reuse its result.</div>';
+      return;
+    }
+    container.innerHTML = sciHistory.map(item => `
+      <div class="sci-hist-item" onclick="sciInsert('${item.val}')">
+        <div class="sci-hist-expr">${item.expr}</div>
+        <div class="sci-hist-val">= ${item.val}</div>
+      </div>
+    `).join('');
+  }
+
+  function clearSciHistory() {
+    sciHistory = [];
+    renderSciHistory();
+  }
+
+  document.getElementById('sciExprInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sciEvaluate();
     }
   });
 
