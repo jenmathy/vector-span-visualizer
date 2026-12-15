@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Matrix Calculator — Test Mode Ready</title>
-  <a href="index.html" style="color: #94a3b8; text-decoration: none; margin-right: 1rem;">
-  ← Vector Span Visualizer
-</a>
   <style>
     :root {
       --bg: #0f172a;
@@ -280,8 +277,8 @@
 
 <script>
   // --- CONFIGURATION ---
-  const PROCTOR_PIN = "3692"; // Change this PIN before distributing
   const MAX_SIZE = 6;
+  let sessionPin = null; // Set dynamically when test begins (not stored in code)
   let isLocked = false;
   let violations = [];
   let lastResultMatrix = null;
@@ -512,8 +509,14 @@
   // --- LOCKDOWN ENGINE ---
   async function toggleLockdown() {
     if (!isLocked) {
-      const confirmStart = confirm("Start Test Lockdown Mode? Fullscreen will be enforced and tab switching will be logged.");
-      if (!confirmStart) return;
+      const chosenPin = prompt("Create a Proctor PIN for this test session (do not share with students):");
+      if (!chosenPin || !chosenPin.trim()) return;
+
+      const confirmPin = prompt("Re-enter the Proctor PIN to confirm:");
+      if (chosenPin.trim() !== (confirmPin || "").trim()) {
+        alert("PINs did not match. Lockdown cancelled.");
+        return;
+      }
 
       try {
         await document.documentElement.requestFullscreen();
@@ -522,13 +525,15 @@
         return;
       }
 
+      sessionPin = chosenPin.trim();
       isLocked = true;
       violations = [];
       updateLockUI();
     } else {
-      const pin = prompt("Enter Proctor PIN to end Test Lockdown:");
-      if (pin === PROCTOR_PIN) {
+      const pin = prompt("Enter the session Proctor PIN to end Test Lockdown:");
+      if (pin !== null && pin.trim() === sessionPin) {
         isLocked = false;
+        sessionPin = null;
         if (document.fullscreenElement) document.exitFullscreen();
         updateLockUI();
         alert(`Test session ended.\nTotal Violations Logged: ${violations.length}\n` +
