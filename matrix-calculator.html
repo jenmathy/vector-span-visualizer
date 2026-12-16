@@ -1,211 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrix, 2D/3D Graphing & Scientific Calculator — Test Mode Ready</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --success: #10b981;
+<!-- ... existing code ... -->
+    .matrix-keypad button.mk-next:hover {
+      background: var(--accent-hover);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
+    /* Active highlight & compact mobile math keypad for 2D/3D Graphing inputs */
+    .graph-active-input {
+      border-color: #3b82f6 !important;
+      background: #172554 !important;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+      color: #ffffff !important;
     }
 
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .header-title {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      background: var(--bg);
-      padding: 0.25rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .nav-tab {
-      background: transparent;
-      color: var(--muted);
-      padding: 0.4rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .nav-tab:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-    }
-    .nav-tab.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    .status-badge {
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: #064e3b;
-      color: #6ee7b7;
-    }
-    .status-badge.locked {
-      background: #7f1d1d;
-      color: #fca5a5;
-    }
-
-    main {
-      max-width: 1120px;
-      width: 100%;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-    }
-
-    .matrix-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-    }
-
-    .graph-layout {
-      display: none;
-      grid-template-columns: 345px 1fr;
-      gap: 1.25rem;
-      align-items: start;
-    }
-
-    .graph3d-layout {
-      display: none;
-      grid-template-columns: 345px 1fr;
-      gap: 1.25rem;
-      align-items: start;
-    }
-
-    .sci-layout {
-      display: none;
-      grid-template-columns: 1fr 300px;
-      gap: 1.25rem;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.15rem;
-    }
-
-    .card h2 {
-      margin-top: 0;
-      font-size: 1.1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .dims {
-      display: flex;
-      gap: 0.45rem;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    select, input[type="number"], input[type="password"], input[type="text"] {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.45rem 0.6rem;
-      font-size: 16px;
-    }
-
-    .matrix-grid {
-      display: grid;
-      gap: 0.4rem;
-      margin: 1rem 0 0.75rem 0;
-      overflow-x: auto;
-      padding: 0.25rem;
-    }
-
-    .matrix-grid input {
-      width: 100%;
-      min-width: 56px;
-      text-align: center;
-      padding: 0.55rem 0.35rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1rem;
-      font-weight: 600;
-      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-      caret-color: #60a5fa;
-    }
-
-    /* Highlighted active cell for on-screen mobile keypad */
-    .matrix-grid input.active-cell {
-      border-color: #3b82f6;
-      background: #172554;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55);
-      color: #ffffff;
-    }
-
-    .matrix-actions-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .active-cell-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      color: #93c5fd;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      padding: 0.3rem 0.6rem;
-      border-radius: 6px;
-    }
-
-    /* Mobile-friendly On-Screen Matrix Keypad */
-    .matrix-keypad {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.4rem;
-      margin-top: 0.85rem;
+    .graph-keypad-wrap {
+      margin-top: 0.75rem;
       padding: 0.55rem;
       background: #0b1120;
       border: 1px solid var(--border);
@@ -214,10 +21,26 @@
       -webkit-user-select: none;
     }
 
-    .matrix-keypad button {
-      padding: 0.65rem 0.25rem;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .graph-keypad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .graph-keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+    }
+
+    .graph-keypad-grid button {
+      padding: 0.52rem 0.2rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       border-radius: 6px;
       background: #1e293b;
       color: #f8fafc;
@@ -226,47 +49,39 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .matrix-keypad button:hover {
+    .graph-keypad-grid button:hover {
       background: #273549;
     }
 
-    .matrix-keypad button:active {
+    .graph-keypad-grid button:active {
       transform: scale(0.97);
       background: #334155;
     }
 
-    .matrix-keypad button.mk-sign {
-      background: #1e3a8a;
-      border-color: #2563eb;
-      color: #bfdbfe;
-    }
-    .matrix-keypad button.mk-sign:hover {
-      background: #1d4ed8;
-    }
-
-    .matrix-keypad button.mk-op {
-      background: #0f172a;
+    .graph-keypad-grid button.gk-fn {
+      background: #172554;
+      border-color: #1e40af;
       color: #93c5fd;
+      font-size: 0.82rem;
     }
 
-    .matrix-keypad button.mk-del {
+    .graph-keypad-grid button.gk-var {
+      background: #064e3b;
+      border-color: #047857;
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .graph-keypad-grid button.gk-op {
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+
+    .graph-keypad-grid button.gk-del {
       background: #7f1d1d;
       border-color: #991b1b;
       color: #fecaca;
-      font-size: 0.9rem;
-    }
-    .matrix-keypad button.mk-del:hover {
-      background: #991b1b;
-    }
-
-    .matrix-keypad button.mk-next {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-size: 0.92rem;
-    }
-    .matrix-keypad button.mk-next:hover {
-      background: var(--accent-hover);
+      font-size: 0.8rem;
     }
 
     .controls {
@@ -275,758 +90,16 @@
       flex-direction: column;
       gap: 0.85rem;
     }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .group-label {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      min-width: 115px;
-      font-weight: 600;
-    }
-
-    button {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 0.6rem 0.95rem;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.15s;
-      touch-action: manipulation;
-    }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: #334155; }
-    button.secondary:hover { background: #475569; }
-    button.danger { background: var(--danger); }
-    button.danger:hover { background: #dc2626; }
-
-    .sd-btn {
-      padding: 0.32rem 0.65rem;
-      font-size: 0.8rem;
-      background: #1e3a8a;
-      color: #93c5fd;
-      border: 1px solid #3b82f6;
-      border-radius: 6px;
-    }
-    .sd-btn:hover {
-      background: #1d4ed8;
-      color: white;
-    }
-    .sd-btn.active {
-      background: var(--success);
-      color: #052e16;
-      border-color: var(--success);
-    }
-
-    .result-box {
-      grid-column: 1 / -1;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .result-scroll {
-      overflow-x: auto;
-    }
-
-    .result-table {
-      border-collapse: collapse;
-      margin-top: 0.75rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .result-table td {
-      border: 1px solid var(--border);
-      padding: 0.6rem 0.9rem;
-      text-align: center;
-      background: var(--bg);
-      min-width: 68px;
-      white-space: nowrap;
-    }
-
-    /* Eigenvalue Cards */
-    .eigen-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      margin-top: 0.5rem;
-    }
-    .eigen-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      min-width: 210px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .eigen-lambda {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      margin-bottom: 0.45rem;
-    }
-    .eigen-vec-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.35rem;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-    .eigen-vec-box {
-      display: inline-flex;
-      flex-direction: column;
-      border-left: 2px solid #64748b;
-      border-right: 2px solid #64748b;
-      border-radius: 4px;
-      padding: 0.15rem 0.55rem;
-      text-align: center;
-      background: rgba(30, 41, 59, 0.5);
-    }
-
-    /* Graphing Calculator Styles */
-    .graph-mode-switch {
-      display: flex;
-      gap: 0.2rem;
-      background: var(--bg);
-      padding: 0.2rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-    .graph-mode-switch button {
-      padding: 0.25rem 0.52rem;
-      font-size: 0.78rem;
-      background: transparent;
-      color: var(--muted);
-    }
-    .graph-mode-switch button.active {
-      background: var(--accent);
-      color: white;
-    }
-    .eq-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.65rem;
-    }
-    .eq-swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .eq-label {
-      font-weight: 600;
-      font-size: 0.9rem;
-      min-width: 38px;
-      color: var(--muted);
-    }
-    .eq-row input, .param-pair input {
-      width: 100%;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
-    }
-    .param-group {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.55rem 0.65rem;
-      margin-bottom: 0.65rem;
-    }
-    .param-header {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-    .param-pair {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      margin-bottom: 0.35rem;
-    }
-    .param-pair:last-child {
-      margin-bottom: 0;
-    }
-    .param-pair span {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      color: var(--muted);
-      min-width: 42px;
-    }
-    .param-pair input {
-      padding: 0.35rem 0.5rem;
-    }
-    .param-bounds {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-      padding: 0.55rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .param-bounds label {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-    .param-bounds input {
-      width: 100%;
-      padding: 0.3rem 0.45rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88rem;
-    }
-    .bounds-3d-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.45rem;
-      margin-top: 0.65rem;
-      padding: 0.55rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .bounds-3d-grid label {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-    .bounds-3d-grid input {
-      width: 100%;
-      padding: 0.28rem 0.4rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-    }
-    .graph-right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-    .graph-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.65rem;
-    }
-    .trace-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.65rem;
-      padding: 0.45rem 0.65rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.85rem;
-    }
-    .trace-bar select {
-      padding: 0.25rem 0.45rem;
-      font-size: 0.85rem;
-    }
-    .special-pts-bar {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.65rem;
-      padding: 0.5rem 0.7rem;
-      background: var(--bg);
-      border: 1px solid #334155;
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      color: #fde047;
-    }
-    .coord-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      color: #93c5fd;
-      background: var(--bg);
-      padding: 0.35rem 0.65rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-    #graphCanvas, #graph3dCanvas {
-      width: 100%;
-      height: 430px;
-      background: #090d16;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: block;
-      cursor: grab;
-      touch-action: none;
-    }
-    #graph3dCanvas {
-      height: 510px;
-    }
-    #graphCanvas:active, #graph3dCanvas:active {
-      cursor: grabbing;
-    }
-    .syntax-help {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 0.75rem;
-      line-height: 1.45;
-    }
-
-    /* Value Table Styles */
-    .table-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-      margin-bottom: 0.75rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .table-controls label {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .table-controls input {
-      width: 78px;
-      padding: 0.3rem 0.45rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88rem;
-    }
-    .val-table-wrap {
-      max-height: 250px;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    .val-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.86rem;
-    }
-    .val-table th, .val-table td {
-      padding: 0.45rem 0.65rem;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-    }
-    .val-table th {
-      background: #0f172a;
-      color: #cbd5e1;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      text-align: center;
-    }
-    .val-table tr:hover td {
-      background: rgba(59, 130, 246, 0.12);
-    }
-    .val-table td.param-col {
-      background: rgba(15, 23, 42, 0.75);
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    /* Scientific Calculator Styles */
-    .sci-display {
-      background: #090d16;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-    .sci-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .angle-toggle {
-      display: flex;
-      gap: 0.25rem;
-      background: var(--panel);
-      padding: 0.15rem;
-      border-radius: 6px;
-    }
-    .angle-toggle button {
-      padding: 0.2rem 0.55rem;
-      font-size: 0.75rem;
-      background: transparent;
-      color: var(--muted);
-    }
-    .angle-toggle button.active {
-      background: var(--accent);
-      color: white;
-    }
-    .ans-pill {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 0.22rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .ans-pill:hover {
-      border-color: var(--accent);
-      color: white;
-    }
-    #sciExprInput {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.15rem;
-      padding: 0.25rem 0;
-      outline: none;
-    }
-    .sci-result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem;
-      min-height: 2.1rem;
-    }
-    #sciAltDisplay {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    #sciResultDisplay {
-      text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      overflow-x: auto;
-      margin-left: auto;
-    }
-    .sci-keypad {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.45rem;
-    }
-    .sci-keypad button {
-      padding: 0.65rem 0.35rem;
-      font-size: 0.92rem;
-      border-radius: 7px;
-    }
-    .sci-keypad button.fn-btn {
-      background: #273549;
-      color: #cbd5e1;
-      font-weight: 500;
-    }
-    .sci-keypad button.fn-btn:hover {
-      background: #334155;
-    }
-    .sci-keypad button.num-btn {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      font-size: 1.05rem;
-    }
-    .sci-keypad button.num-btn:hover {
-      background: #1e293b;
-    }
-    .sci-keypad button.op-btn {
-      background: #1d4ed8;
-    }
-    .sci-keypad button.op-btn:hover {
-      background: #2563eb;
-    }
-    .sci-history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-height: 390px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-    }
-    .sci-hist-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem 0.65rem;
-      cursor: pointer;
-    }
-    .sci-hist-item:hover {
-      border-color: var(--accent);
-    }
-    .sci-hist-expr { color: var(--muted); word-break: break-all; }
-    .sci-hist-val { color: #6ee7b7; font-weight: 700; text-align: right; margin-top: 0.2rem; }
-
-    /* Custom PIN Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.85);
-      z-index: 9000;
-      justify-content: center;
-      align-items: center;
-      padding: 1rem;
-    }
-    .modal-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      width: 100%;
-      max-width: 400px;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-    .modal-card h3 { margin: 0; font-size: 1.2rem; }
-    .modal-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-    .modal-card input { width: 100%; }
-    .modal-error { color: #fca5a5; font-size: 0.85rem; min-height: 1.1rem; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
-
-    /* Lockdown Warning Overlay */
-    #violationOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(127, 29, 29, 0.97);
-      z-index: 9999;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 1.5rem;
-    }
-    #violationOverlay h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
-    #violationOverlay p { max-width: 500px; font-size: 1.05rem; margin-bottom: 1.25rem; }
-
-    @media (max-width: 860px) {
-      .matrix-layout, .graph-layout, .graph3d-layout, .sci-layout {
-        grid-template-columns: 1fr;
-      }
-      .group-label {
-        width: 100%;
-        margin-bottom: -0.2rem;
-      }
-      header {
-        padding: 0.85rem 1rem;
-      }
-      #graphCanvas, #graph3dCanvas {
-        height: 360px;
-      }
-    }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="header-title">
-    <a id="visualizerLink" href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-      ← Vector Span Visualizer
-    </a>
-    <div class="nav-tabs">
-      <button id="tabMatrix" class="nav-tab active" onclick="switchMode('matrix')">Matrix</button>
-      <button id="tabGraph" class="nav-tab" onclick="switchMode('graph')">2D Graph</button>
-      <button id="tabGraph3D" class="nav-tab" onclick="switchMode('graph3d')">3D Graph</button>
-      <button id="tabSci" class="nav-tab" onclick="switchMode('sci')">Scientific</button>
-    </div>
-    <span id="modeBadge" class="status-badge">Practice Mode</span>
-  </div>
-  <div style="display: flex; gap: 0.5rem; align-items: center;">
-    <button id="forceFullscreenBtn" class="secondary" style="display: none;" onclick="enterFullscreenNow()">Enter Fullscreen</button>
-    <button id="lockdownToggleBtn" class="danger" onclick="openPinModal()">Start Test Lockdown</button>
-  </div>
-</header>
-
-<main>
-  <!-- ==================== MATRIX CALCULATOR VIEW ==================== -->
-  <div id="matrixView" class="matrix-layout">
-    <!-- Matrix A -->
-    <div class="card">
-      <h2>
-        Matrix A
-        <span class="dims">
-          Rows: <select id="rowsA" onchange="buildGrid('A')"></select>
-          Cols: <select id="colsA" onchange="buildGrid('A')"></select>
-        </span>
-      </h2>
-      <div id="gridA" class="matrix-grid"></div>
-      <div class="matrix-actions-row">
-        <div style="display: flex; gap: 0.45rem;">
-          <button class="secondary" onclick="clearMatrix('A')">Clear</button>
-          <button class="secondary" onclick="identityMatrix('A')">Identity</button>
-        </div>
-        <span id="activeCellLabelA" class="active-cell-badge">Cell (1, 1)</span>
-      </div>
-
-      <!-- On-Screen Keypad directly below Matrix A -->
-      <div class="matrix-keypad" aria-label="Matrix A Keypad">
-        <button type="button" onclick="matrixPadInput('A', '7')">7</button>
-        <button type="button" onclick="matrixPadInput('A', '8')">8</button>
-        <button type="button" onclick="matrixPadInput('A', '9')">9</button>
-        <button type="button" class="mk-del" onclick="matrixPadBackspace('A')">DEL</button>
-
-        <button type="button" onclick="matrixPadInput('A', '4')">4</button>
-        <button type="button" onclick="matrixPadInput('A', '5')">5</button>
-        <button type="button" onclick="matrixPadInput('A', '6')">6</button>
-        <button type="button" class="mk-sign" onclick="matrixPadToggleSign('A')">+/−</button>
-
-        <button type="button" onclick="matrixPadInput('A', '1')">1</button>
-        <button type="button" onclick="matrixPadInput('A', '2')">2</button>
-        <button type="button" onclick="matrixPadInput('A', '3')">3</button>
-        <button type="button" class="mk-op" onclick="matrixPadInput('A', '/')">/</button>
-
-        <button type="button" onclick="matrixPadInput('A', '0')">0</button>
-        <button type="button" onclick="matrixPadInput('A', '.')">.</button>
-        <button type="button" class="mk-op" onclick="matrixPadClearCell('A')">C</button>
-        <button type="button" class="mk-next" onclick="matrixPadNext('A')">Next →</button>
-      </div>
-    </div>
-
-    <!-- Matrix B -->
-    <div class="card">
-      <h2>
-        Matrix B
-        <span class="dims">
-          Rows: <select id="rowsB" onchange="buildGrid('B')"></select>
-          Cols: <select id="colsB" onchange="buildGrid('B')"></select>
-        </span>
-      </h2>
-      <div id="gridB" class="matrix-grid"></div>
-      <div class="matrix-actions-row">
-        <div style="display: flex; gap: 0.45rem;">
-          <button class="secondary" onclick="clearMatrix('B')">Clear</button>
-          <button class="secondary" onclick="identityMatrix('B')">Identity</button>
-        </div>
-        <span id="activeCellLabelB" class="active-cell-badge">Cell (1, 1)</span>
-      </div>
-
-      <!-- On-Screen Keypad directly below Matrix B -->
-      <div class="matrix-keypad" aria-label="Matrix B Keypad">
-        <button type="button" onclick="matrixPadInput('B', '7')">7</button>
-        <button type="button" onclick="matrixPadInput('B', '8')">8</button>
-        <button type="button" onclick="matrixPadInput('B', '9')">9</button>
-        <button type="button" class="mk-del" onclick="matrixPadBackspace('B')">DEL</button>
-
-        <button type="button" onclick="matrixPadInput('B', '4')">4</button>
-        <button type="button" onclick="matrixPadInput('B', '5')">5</button>
-        <button type="button" onclick="matrixPadInput('B', '6')">6</button>
-        <button type="button" class="mk-sign" onclick="matrixPadToggleSign('B')">+/−</button>
-
-        <button type="button" onclick="matrixPadInput('B', '1')">1</button>
-        <button type="button" onclick="matrixPadInput('B', '2')">2</button>
-        <button type="button" onclick="matrixPadInput('B', '3')">3</button>
-        <button type="button" class="mk-op" onclick="matrixPadInput('B', '/')">/</button>
-
-        <button type="button" onclick="matrixPadInput('B', '0')">0</button>
-        <button type="button" onclick="matrixPadInput('B', '.')">.</button>
-        <button type="button" class="mk-op" onclick="matrixPadClearCell('B')">C</button>
-        <button type="button" class="mk-next" onclick="matrixPadNext('B')">Next →</button>
-      </div>
-    </div>
-
-    <!-- Operations -->
-    <div class="card controls">
-      <div class="btn-group">
-        <span class="group-label">Arithmetic:</span>
-        <button onclick="calculate('add')">A + B</button>
-        <button onclick="calculate('sub')">A − B</button>
-        <button onclick="calculate('mulAB')">A × B</button>
-        <button onclick="calculate('mulBA')">B × A</button>
-      </div>
-      <div class="btn-group">
-        <span class="group-label">Matrix A:</span>
-        <button onclick="calculate('transA')">Transpose(A)</button>
-        <button onclick="calculate('invA')">Inverse(A)</button>
-        <button onclick="calculate('rrefA')">RREF(A)</button>
-        <button onclick="calculate('detA')">det(A)</button>
-        <button onclick="calculate('eigenA')">Eigen(A)</button>
-      </div>
-      <div class="btn-group">
-        <span class="group-label">Matrix B:</span>
-        <button onclick="calculate('transB')">Transpose(B)</button>
-        <button onclick="calculate('invB')">Inverse(B)</button>
-        <button onclick="calculate('rrefB')">RREF(B)</button>
-        <button onclick="calculate('detB')">det(B)</button>
-        <button onclick="calculate('eigenB')">Eigen(B)</button>
-      </div>
-    </div>
-
-    <!-- Output -->
-    <div class="card result-box">
-      <div class="result-header">
-        <h2 style="margin: 0;">Result <span id="opLabel" style="color: var(--muted); font-weight: normal; font-size: 0.95rem;"></span></h2>
-        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-          <button id="btnMatrixExactToggle" class="sd-btn" onclick="toggleMatrixExactMode()" title="Switch Matrix results between Exact Fractions/Radicals and Decimals">
-            Mode: Exact (S⇔D)
-          </button>
-          <div id="storeActions" style="display: none; gap: 0.5rem;">
-            <button class="secondary" onclick="storeResult('A')">Copy Result → A</button>
-            <button class="secondary" onclick="storeResult('B')">Copy Result → B</button>
-          </div>
-          <span id="violationCounter" style="font-size: 0.85rem; color: #fca5a5;"></span>
-        </div>
-      </div>
-      <div id="output" class="result-scroll" style="margin-top: 0.75rem;">Enter matrix values (decimals or fractions like 1/3) and select an operation.</div>
-    </div>
-  </div>
-
-  <!-- ==================== 2D GRAPHING CALCULATOR VIEW ==================== -->
-  <div id="graphView" class="graph-layout">
-    <!-- Equations Panel -->
-    <div class="card">
-      <h2>
-        2D Functions
-        <div class="graph-mode-switch">
-          <button id="btnGraphRect" class="active" onclick="setGraphCoordMode('rect')">y = f(x)</button>
-          <button id="btnGraphPolar" onclick="setGraphCoordMode('polar')">r = f(θ)</button>
-          <button id="btnGraphParam" onclick="setGraphCoordMode('param')">x(t), y(t)</button>
-        </div>
-      </h2>
-
+<!-- ... existing code ... -->
       <!-- Parameter Bounds for Polar & Parametric -->
       <div id="paramBoundsBox" class="param-bounds">
         <label>
           <span id="boundMinLabel">θ min (rad)</span>
-          <input type="text" id="paramMin" value="0" oninput="onGraphInputChange()" />
+          <input type="text" id="paramMin" value="0" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'θ min')" oninput="onGraphInputChange()" />
         </label>
         <label>
           <span id="boundMaxLabel">θ max (rad)</span>
-          <input type="text" id="paramMax" value="2*pi" oninput="onGraphInputChange()" />
+          <input type="text" id="paramMax" value="2*pi" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'θ max')" oninput="onGraphInputChange()" />
         </label>
       </div>
 
@@ -1035,22 +108,22 @@
         <div class="eq-row">
           <span class="eq-swatch" style="background: #3b82f6;"></span>
           <span id="eqLabel0" class="eq-label">y₁ =</span>
-          <input type="text" id="eq0" value="x^2 - 4" placeholder="e.g. 2*x + 1" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          <input type="text" id="eq0" value="x^2 - 4" placeholder="e.g. 2*x + 1" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₁')" oninput="onGraphInputChange()" />
         </div>
         <div class="eq-row">
           <span class="eq-swatch" style="background: #10b981;"></span>
           <span id="eqLabel1" class="eq-label">y₂ =</span>
-          <input type="text" id="eq1" value="2*x - 1" placeholder="e.g. sin(x)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          <input type="text" id="eq1" value="2*x - 1" placeholder="e.g. sin(x)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₂')" oninput="onGraphInputChange()" />
         </div>
         <div class="eq-row">
           <span class="eq-swatch" style="background: #f59e0b;"></span>
           <span id="eqLabel2" class="eq-label">y₃ =</span>
-          <input type="text" id="eq2" value="" placeholder="e.g. sqrt(x)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          <input type="text" id="eq2" value="" placeholder="e.g. sqrt(x)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₃')" oninput="onGraphInputChange()" />
         </div>
         <div class="eq-row">
           <span class="eq-swatch" style="background: #ec4899;"></span>
           <span id="eqLabel3" class="eq-label">y₄ =</span>
-          <input type="text" id="eq3" value="" placeholder="e.g. e^x" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          <input type="text" id="eq3" value="" placeholder="e.g. e^x" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₄')" oninput="onGraphInputChange()" />
         </div>
       </div>
 
@@ -1063,11 +136,11 @@
           </div>
           <div class="param-pair">
             <span>x₁(t)=</span>
-            <input type="text" id="px0" value="3*cos(t)" placeholder="e.g. 3*cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="px0" value="3*cos(t)" placeholder="e.g. 3*cos(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'x₁(t)')" oninput="onGraphInputChange()" />
           </div>
           <div class="param-pair">
             <span>y₁(t)=</span>
-            <input type="text" id="py0" value="3*sin(t)" placeholder="e.g. 3*sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="py0" value="3*sin(t)" placeholder="e.g. 3*sin(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₁(t)')" oninput="onGraphInputChange()" />
           </div>
         </div>
 
@@ -1078,11 +151,11 @@
           </div>
           <div class="param-pair">
             <span>x₂(t)=</span>
-            <input type="text" id="px1" value="4*sin(2*t)" placeholder="e.g. t*cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="px1" value="4*sin(2*t)" placeholder="e.g. t*cos(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'x₂(t)')" oninput="onGraphInputChange()" />
           </div>
           <div class="param-pair">
             <span>y₂(t)=</span>
-            <input type="text" id="py1" value="4*cos(3*t)" placeholder="e.g. t*sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="py1" value="4*cos(3*t)" placeholder="e.g. t*sin(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₂(t)')" oninput="onGraphInputChange()" />
           </div>
         </div>
 
@@ -1093,12 +166,57 @@
           </div>
           <div class="param-pair">
             <span>x₃(t)=</span>
-            <input type="text" id="px2" value="" placeholder="e.g. t - sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="px2" value="" placeholder="e.g. t - sin(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'x₃(t)')" oninput="onGraphInputChange()" />
           </div>
           <div class="param-pair">
             <span>y₃(t)=</span>
-            <input type="text" id="py2" value="" placeholder="e.g. 1 - cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+            <input type="text" id="py2" value="" placeholder="e.g. 1 - cos(t)" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'y₃(t)')" oninput="onGraphInputChange()" />
           </div>
+        </div>
+      </div>
+
+      <!-- Mobile On-Screen 2D Math Keypad -->
+      <div class="graph-keypad-wrap" aria-label="2D Graphing Math Keypad">
+        <div class="graph-keypad-header">
+          <span>Target: <strong id="active2dFieldLabel">y₁</strong></span>
+          <span style="color: var(--muted);">Tap box above to switch</span>
+        </div>
+        <div class="graph-keypad-grid">
+          <button type="button" id="gk2dVarBtn" class="gk-var" onclick="graph2dPadPrimaryVar()">x</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('sin(')">sin</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('cos(')">cos</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('tan(')">tan</button>
+          <button type="button" class="gk-del" onclick="graph2dPadBackspace()">DEL</button>
+
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('sqrt(')">√</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('abs(')">|x|</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('ln(')">ln</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('^')">^</button>
+          <button type="button" class="gk-del" onclick="graph2dPadClearField()">Clear</button>
+
+          <button type="button" onclick="graph2dPadInsert('7')">7</button>
+          <button type="button" onclick="graph2dPadInsert('8')">8</button>
+          <button type="button" onclick="graph2dPadInsert('9')">9</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('(')">(</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert(')')">)</button>
+
+          <button type="button" onclick="graph2dPadInsert('4')">4</button>
+          <button type="button" onclick="graph2dPadInsert('5')">5</button>
+          <button type="button" onclick="graph2dPadInsert('6')">6</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('*')">×</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('/')">÷</button>
+
+          <button type="button" onclick="graph2dPadInsert('1')">1</button>
+          <button type="button" onclick="graph2dPadInsert('2')">2</button>
+          <button type="button" onclick="graph2dPadInsert('3')">3</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('+')">+</button>
+          <button type="button" class="gk-op" onclick="graph2dPadInsert('-')">−</button>
+
+          <button type="button" onclick="graph2dPadInsert('0')">0</button>
+          <button type="button" onclick="graph2dPadInsert('.')">.</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('pi')">π</button>
+          <button type="button" class="gk-fn" onclick="graph2dPadInsert('e')">e</button>
+          <button type="button" class="gk-var" onclick="graph2dPadInsert('t')">t</button>
         </div>
       </div>
 
@@ -1107,80 +225,15 @@
         <button id="insertVarBtn" class="secondary" style="display: none;" onclick="insertGraphVarSymbol()">Insert θ</button>
         <button class="secondary" onclick="clearEquations()">Clear All</button>
       </div>
-
-      <div id="graphError" style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.5rem;"></div>
-
-      <div id="graphSyntaxHelp" class="syntax-help">
-        <strong>Supported syntax:</strong><br>
-        <code>+ - * / ^</code> (e.g. <code>2x^2 - 3x + 1</code>)<br>
-        <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code><br>
-        <code>sqrt(x)</code>, <code>abs(x)</code>, <code>ln(x)</code>, <code>log(x)</code><br>
-        Constants: <code>pi</code>, <code>e</code><br>
-        <em>Drag graph to pan • Scroll to zoom • Click to trace</em>
-      </div>
-    </div>
-
-    <!-- Canvas + Table Column -->
-    <div class="graph-right-col">
-      <div class="card">
-        <div class="graph-toolbar">
-          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoomGraph(0.75)">Zoom In (+)</button>
-            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoomGraph(1.33)">Zoom Out (−)</button>
-            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="resetViewport()">Reset</button>
-            <button id="btnTraceToggle" class="sd-btn active" onclick="toggleTraceMode()" title="Snap cursor clicks onto the selected curve">
-              Trace: ON
-            </button>
-            <button id="btnFindRoots" class="sd-btn" onclick="findCartesianRoots()" title="Find x-intercepts of y1 in the visible window">
-              Roots (y₁)
-            </button>
-            <button id="btnFindIntersect" class="sd-btn" onclick="findCartesianIntersections()" title="Find intersection points of y1 and y2 in the visible window">
-              Intersect (y₁, y₂)
-            </button>
-          </div>
-          <div id="coordReadout" class="coord-readout">x: 0.00, y: 0.00</div>
-        </div>
-
-        <div class="trace-bar">
-          <div style="display: flex; align-items: center; gap: 0.45rem;">
-            <span style="color: var(--muted); font-weight: 600;">Active Curve:</span>
-            <select id="traceCurveSelect" onchange="onTraceCurveChange()">
-              <option value="0">y₁</option>
-              <option value="1">y₂</option>
-              <option value="2">y₃</option>
-              <option value="3">y₄</option>
-            </select>
-          </div>
-          <div id="tracePointReadout" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #6ee7b7;">
-            Click or hover on canvas to trace curve
-          </div>
-        </div>
-
-        <canvas id="graphCanvas"></canvas>
-
-        <div id="specialPointsBar" class="special-pts-bar">
-          <span id="specialPointsText"></span>
-          <button class="secondary" style="padding: 0.25rem 0.55rem; font-size: 0.78rem;" onclick="clearSpecialPoints()">Clear Markers</button>
-        </div>
-      </div>
-
-      <!-- Table of Values Card -->
-      <div class="card">
-        <div class="result-header" style="margin-bottom: 0.65rem;">
-          <h2 style="margin: 0;">Table of Values</h2>
-          <button id="btnTableExactToggle" class="sd-btn" onclick="toggleTableExactMode()">
-            Table: Exact (S⇔D)
-          </button>
-        </div>
-
+<!-- ... existing code ... -->
         <div class="table-controls">
           <label>
             <span id="tblStartLabel">x Start:</span>
-            <input type="text" id="tblStart" value="-3" oninput="buildValueTable()" />
+            <input type="text" id="tblStart" value="-3" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'Table Start')" oninput="buildValueTable()" />
           </label>
           <label>
             <span id="tblStepLabel">Step (Δx):</span>
-            <input type="text" id="tblStep" value="1" oninput="buildValueTable()" />
+            <input type="text" id="tblStep" value="1" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive2dInput(this, 'Table Step')" oninput="buildValueTable()" />
           </label>
           <label>
             <span>Rows:</span>
@@ -1211,12 +264,12 @@
         <div class="eq-row">
           <span class="eq-swatch" style="background: #38bdf8;"></span>
           <span class="eq-label">z₁ =</span>
-          <input type="text" id="eq3dZ0" value="sin(sqrt(x^2 + y^2)) * 2" placeholder="e.g. (x^2 - y^2)/4" oninput="rebuildAndDraw3D()" />
+          <input type="text" id="eq3dZ0" value="sin(sqrt(x^2 + y^2)) * 2" placeholder="e.g. (x^2 - y^2)/4" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'z₁')" oninput="rebuildAndDraw3D()" />
         </div>
         <div class="eq-row">
           <span class="eq-swatch" style="background: #f472b6;"></span>
           <span class="eq-label">z₂ =</span>
-          <input type="text" id="eq3dZ1" value="" placeholder="optional second surface" oninput="rebuildAndDraw3D()" />
+          <input type="text" id="eq3dZ1" value="" placeholder="optional second surface" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'z₂')" oninput="rebuildAndDraw3D()" />
         </div>
         <div style="margin-bottom: 0.65rem;">
           <select id="preset3dExplicit" style="width: 100%; font-size: 0.88rem;" onchange="apply3dPreset('explicit', this.value)">
@@ -1235,7 +288,7 @@
         <div class="eq-row">
           <span class="eq-swatch" style="background: #34d399;"></span>
           <span class="eq-label" style="min-width: 58px;">F(x,y,z)</span>
-          <input type="text" id="eq3dImp" value="x^2 + y^2 + z^2 = 16" placeholder="e.g. x^2 + y^2 + z^2 = 16" oninput="rebuildAndDraw3D()" />
+          <input type="text" id="eq3dImp" value="x^2 + y^2 + z^2 = 16" placeholder="e.g. x^2 + y^2 + z^2 = 16" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'F(x,y,z)')" oninput="rebuildAndDraw3D()" />
         </div>
         <div style="margin-bottom: 0.65rem;">
           <select id="preset3dImplicit" style="width: 100%; font-size: 0.88rem;" onchange="apply3dPreset('implicit', this.value)">
@@ -1255,22 +308,22 @@
         <label>
           <span>X Min / Max</span>
           <div style="display: flex; gap: 0.25rem;">
-            <input type="number" id="xMin3d" value="-5" step="1" oninput="rebuildAndDraw3D()" />
-            <input type="number" id="xMax3d" value="5" step="1" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="xMin3d" value="-5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'X Min')" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="xMax3d" value="5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'X Max')" oninput="rebuildAndDraw3D()" />
           </div>
         </label>
         <label>
           <span>Y Min / Max</span>
           <div style="display: flex; gap: 0.25rem;">
-            <input type="number" id="yMin3d" value="-5" step="1" oninput="rebuildAndDraw3D()" />
-            <input type="number" id="yMax3d" value="5" step="1" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="yMin3d" value="-5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'Y Min')" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="yMax3d" value="5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'Y Max')" oninput="rebuildAndDraw3D()" />
           </div>
         </label>
         <label>
           <span>Z Min / Max</span>
           <div style="display: flex; gap: 0.25rem;">
-            <input type="number" id="zMin3d" value="-5" step="1" oninput="rebuildAndDraw3D()" />
-            <input type="number" id="zMax3d" value="5" step="1" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="zMin3d" value="-5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'Z Min')" oninput="rebuildAndDraw3D()" />
+            <input type="text" id="zMax3d" value="5" inputmode="none" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="setActive3dInput(this, 'Z Max')" oninput="rebuildAndDraw3D()" />
           </div>
         </label>
         <label>
@@ -1283,1070 +336,57 @@
         </label>
       </div>
 
+      <!-- Mobile On-Screen 3D Math Keypad -->
+      <div class="graph-keypad-wrap" aria-label="3D Graphing Math Keypad">
+        <div class="graph-keypad-header">
+          <span>Target: <strong id="active3dFieldLabel">z₁</strong></span>
+          <span style="color: var(--muted);">Tap box above to switch</span>
+        </div>
+        <div class="graph-keypad-grid">
+          <button type="button" class="gk-var" onclick="graph3dPadInsert('x')">x</button>
+          <button type="button" class="gk-var" onclick="graph3dPadInsert('y')">y</button>
+          <button type="button" id="gk3dZBtn" class="gk-var" onclick="graph3dPadInsert('z')">z</button>
+          <button type="button" id="gk3dEqBtn" class="gk-op" onclick="graph3dPadInsert(' = ')">=</button>
+          <button type="button" class="gk-del" onclick="graph3dPadBackspace()">DEL</button>
+
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('sin(')">sin</button>
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('cos(')">cos</button>
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('sqrt(')">√</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('^')">^</button>
+          <button type="button" class="gk-del" onclick="graph3dPadClearField()">Clear</button>
+
+          <button type="button" onclick="graph3dPadInsert('7')">7</button>
+          <button type="button" onclick="graph3dPadInsert('8')">8</button>
+          <button type="button" onclick="graph3dPadInsert('9')">9</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('(')">(</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert(')')">)</button>
+
+          <button type="button" onclick="graph3dPadInsert('4')">4</button>
+          <button type="button" onclick="graph3dPadInsert('5')">5</button>
+          <button type="button" onclick="graph3dPadInsert('6')">6</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('*')">×</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('/')">÷</button>
+
+          <button type="button" onclick="graph3dPadInsert('1')">1</button>
+          <button type="button" onclick="graph3dPadInsert('2')">2</button>
+          <button type="button" onclick="graph3dPadInsert('3')">3</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('+')">+</button>
+          <button type="button" class="gk-op" onclick="graph3dPadInsert('-')">−</button>
+
+          <button type="button" onclick="graph3dPadInsert('0')">0</button>
+          <button type="button" onclick="graph3dPadInsert('.')">.</button>
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('pi')">π</button>
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('exp(')">eˣ</button>
+          <button type="button" class="gk-fn" onclick="graph3dPadInsert('abs(')">|u|</button>
+        </div>
+      </div>
+
       <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap;">
         <button onclick="rebuildAndDraw3D()">Plot 3D</button>
         <button id="btn3dWireframe" class="sd-btn active" onclick="toggle3dWireframe()">Wireframe: ON</button>
         <button id="btn3dSpin" class="sd-btn" onclick="toggle3dSpin()">Auto-Spin: OFF</button>
       </div>
-
-      <div id="graph3dError" style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.5rem;"></div>
-
-      <div class="syntax-help">
-        <strong>3D Controls & Syntax:</strong><br>
-        • <strong>Drag</strong> canvas to rotate in 3D • <strong>Scroll</strong> to zoom<br>
-        • <strong>Explicit:</strong> enter expression in <code>x</code> and <code>y</code><br>
-        • <strong>Implicit:</strong> enter <code>F(x,y,z)</code> (implicitly <code>= 0</code>) or write <code>LHS = RHS</code> (e.g. <code>x^2 + y^2 + z^2 = 16</code>)<br>
-        • Functions: <code>sin, cos, tan, sqrt, abs, ln, log, exp, pi, e</code>
-      </div>
-    </div>
-
-    <!-- 3D Viewport Canvas -->
-    <div class="card">
-      <div class="graph-toolbar">
-        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-          <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoom3d(1.18)">Zoom In (+)</button>
-          <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoom3d(0.85)">Zoom Out (−)</button>
-          <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="reset3dCamera()">Reset Angle</button>
-          <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="set3dTopView()">Top (XY)</button>
-        </div>
-        <div id="readout3d" class="coord-readout">Yaw: 42°, Pitch: 26° | Triangles: 0</div>
-      </div>
-
-      <canvas id="graph3dCanvas"></canvas>
-    </div>
-  </div>
-
-  <!-- ==================== SCIENTIFIC CALCULATOR VIEW ==================== -->
-  <div id="sciView" class="sci-layout">
-    <div class="card">
-      <div class="sci-display">
-        <div class="sci-top-bar">
-          <div class="angle-toggle">
-            <button id="btnDeg" class="active" onclick="setAngleMode('DEG')">DEG</button>
-            <button id="btnRad" onclick="setAngleMode('RAD')">RAD</button>
-          </div>
-          <button id="btnExactToggle" class="sd-btn" onclick="toggleExactMode()" title="Switch between Exact (Radical / Fraction / Radian) and Decimal">
-            Mode: Exact (S⇔D)
-          </button>
-          <button type="button" class="ans-pill" onclick="sciInsert('Ans')" title="Insert previous result into a new calculation">
-            Ans = <strong id="ansPreview">0</strong>
-          </button>
-        </div>
-        <input type="text" id="sciExprInput" inputmode="none" placeholder="e.g. sin(75), (1+sqrt(5))/2, asin(0.5)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-        <div class="sci-result-row">
-          <span id="sciAltDisplay"></span>
-          <div id="sciResultDisplay">0</div>
-        </div>
-      </div>
-
-      <div class="sci-keypad">
-        <!-- Row 1: Inverse Trig & Logs -->
-        <button class="fn-btn" onclick="sciInsert('asin(')">sin⁻¹</button>
-        <button class="fn-btn" onclick="sciInsert('acos(')">cos⁻¹</button>
-        <button class="fn-btn" onclick="sciInsert('atan(')">tan⁻¹</button>
-        <button class="fn-btn" onclick="sciInsert('10^(')">10ˣ</button>
-        <button class="fn-btn" onclick="sciInsert('e^(')">eˣ</button>
-
-        <!-- Row 2: Trig & Logs -->
-        <button class="fn-btn" onclick="sciInsert('sin(')">sin</button>
-        <button class="fn-btn" onclick="sciInsert('cos(')">cos</button>
-        <button class="fn-btn" onclick="sciInsert('tan(')">tan</button>
-        <button class="fn-btn" onclick="sciInsert('log(')">log</button>
-        <button class="fn-btn" onclick="sciInsert('ln(')">ln</button>
-
-        <!-- Row 3: Powers, Roots, Parens -->
-        <button class="fn-btn" onclick="sciInsert('^2')">x²</button>
-        <button class="fn-btn" onclick="sciInsert('^')">xʸ</button>
-        <button class="fn-btn" onclick="sciInsert('sqrt(')">√</button>
-        <button class="fn-btn" onclick="sciInsert('(')">(</button>
-        <button class="fn-btn" onclick="sciInsert(')')">)</button>
-
-        <!-- Row 4: 7 8 9 DEL AC -->
-        <button class="num-btn" onclick="sciInsert('7')">7</button>
-        <button class="num-btn" onclick="sciInsert('8')">8</button>
-        <button class="num-btn" onclick="sciInsert('9')">9</button>
-        <button class="secondary" onclick="sciBackspace()">DEL</button>
-        <button class="danger" onclick="sciClear()">AC</button>
-
-        <!-- Row 5: 4 5 6 * / -->
-        <button class="num-btn" onclick="sciInsert('4')">4</button>
-        <button class="num-btn" onclick="sciInsert('5')">5</button>
-        <button class="num-btn" onclick="sciInsert('6')">6</button>
-        <button class="op-btn" onclick="sciInsert('*')">×</button>
-        <button class="op-btn" onclick="sciInsert('/')">÷</button>
-
-        <!-- Row 6: 1 2 3 + - -->
-        <button class="num-btn" onclick="sciInsert('1')">1</button>
-        <button class="num-btn" onclick="sciInsert('2')">2</button>
-        <button class="num-btn" onclick="sciInsert('3')">3</button>
-        <button class="op-btn" onclick="sciInsert('+')">+</button>
-        <button class="op-btn" onclick="sciInsert('-')">−</button>
-
-        <!-- Row 7: 0 . pi Ans = -->
-        <button class="num-btn" onclick="sciInsert('0')">0</button>
-        <button class="num-btn" onclick="sciInsert('.')">.</button>
-        <button class="fn-btn" onclick="sciInsert('pi')">π</button>
-        <button class="fn-btn" style="color: #93c5fd; font-weight: 700;" onclick="sciInsert('Ans')">Ans</button>
-        <button style="background: var(--success); color: #052e16;" onclick="sciEvaluate()">=</button>
-      </div>
-    </div>
-
-    <!-- Tape History -->
-    <div class="card">
-      <h2>
-        History
-        <button class="secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="clearSciHistory()">Clear</button>
-      </h2>
-      <div id="sciHistory" class="sci-history-list">
-        <div style="color: var(--muted); font-size: 0.85rem;">Evaluated expressions appear here. Tap any entry to reuse its result.</div>
-      </div>
-    </div>
-  </div>
-</main>
-
-<!-- Custom PIN Modal -->
-<div id="pinModal" class="modal-backdrop">
-  <div class="modal-card">
-    <h3 id="modalTitle">Start Test Lockdown</h3>
-    <p id="modalDesc">Create a Proctor PIN for this test session (not stored in page source).</p>
-    <input type="password" id="pinInput1" placeholder="Enter PIN" autocomplete="off" />
-    <input type="password" id="pinInput2" placeholder="Confirm PIN" autocomplete="off" />
-    <div id="modalError" class="modal-error"></div>
-    <div class="modal-actions">
-      <button class="secondary" onclick="closePinModal()">Cancel</button>
-      <button id="modalSubmitBtn" class="danger" onclick="submitPinModal()">Lock & Start Test</button>
-    </div>
-  </div>
-</div>
-
-<!-- Session Summary Modal -->
-<div id="summaryModal" class="modal-backdrop">
-  <div class="modal-card">
-    <h3>Test Session Ended</h3>
-    <p id="summaryText" style="white-space: pre-line; color: var(--text);"></p>
-    <div class="modal-actions">
-      <button onclick="document.getElementById('summaryModal').style.display='none'">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- Violation Screen -->
-<div id="violationOverlay">
-  <h1>⚠️ Lockdown Violation Detected</h1>
-  <p id="violationReason">You left the test screen or switched apps during an active test session.</p>
-  <p><strong>Violations logged: <span id="overlayCount">0</span></strong></p>
-  <button onclick="resumeTest()" style="background: white; color: #7f1d1d; font-size: 1rem; padding: 0.75rem 1.5rem;">
-    Return to Fullscreen & Resume
-  </button>
-</div>
-
-<script>
-  // --- MODE SWITCHER ---
-  function switchMode(mode) {
-    const matrixView = document.getElementById('matrixView');
-    const graphView = document.getElementById('graphView');
-    const graph3dView = document.getElementById('graph3dView');
-    const sciView = document.getElementById('sciView');
-
-    const tabMatrix = document.getElementById('tabMatrix');
-    const tabGraph = document.getElementById('tabGraph');
-    const tabGraph3D = document.getElementById('tabGraph3D');
-    const tabSci = document.getElementById('tabSci');
-
-    matrixView.style.display = 'none';
-    graphView.style.display = 'none';
-    graph3dView.style.display = 'none';
-    sciView.style.display = 'none';
-
-    tabMatrix.classList.remove('active');
-    tabGraph.classList.remove('active');
-    tabGraph3D.classList.remove('active');
-    tabSci.classList.remove('active');
-
-    if (mode !== 'graph3d' && spin3dAnimId) {
-      cancelAnimationFrame(spin3dAnimId);
-      spin3dAnimId = null;
-    }
-
-    if (mode === 'matrix') {
-      matrixView.style.display = 'grid';
-      tabMatrix.classList.add('active');
-    } else if (mode === 'graph') {
-      graphView.style.display = 'grid';
-      tabGraph.classList.add('active');
-      resizeCanvas();
-      drawGraph();
-      buildValueTable();
-    } else if (mode === 'graph3d') {
-      graph3dView.style.display = 'grid';
-      tabGraph3D.classList.add('active');
-      resize3dCanvas();
-      rebuildAndDraw3D();
-      if (spin3dEnabled) start3dSpinLoop();
-    } else if (mode === 'sci') {
-      sciView.style.display = 'grid';
-      tabSci.classList.add('active');
-      document.getElementById('sciExprInput').focus();
-    }
-  }
-
-  // --- SYMBOLIC EXACT FORMATTER ---
-  function gcd(a, b) {
-    a = Math.abs(Math.round(a));
-    b = Math.abs(Math.round(b));
-    while (b !== 0) {
-      const t = b;
-      b = a % b;
-      a = t;
-    }
-    return a || 1;
-  }
-
-  function gcdThree(a, b, c) {
-    return gcd(gcd(a, b), c);
-  }
-
-  function toRational(x, maxDen = 10000, tol = 1e-10) {
-    if (!isFinite(x)) return null;
-    const sign = x < 0 ? -1 : 1;
-    const val = Math.abs(x);
-    if (Math.abs(val - Math.round(val)) < tol) {
-      return { num: sign * Math.round(val), den: 1 };
-    }
-
-    let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
-    let b = val;
-    for (let iter = 0; iter < 30; iter++) {
-      const a = Math.floor(b);
-      let aux = h1; h1 = a * h1 + h2; h2 = aux;
-      aux = k1; k1 = a * k1 + k2; k2 = aux;
-      if (k1 > maxDen) break;
-      if (Math.abs(val - h1 / k1) < tol) {
-        const g = gcd(h1, k1);
-        return { num: sign * (h1 / g), den: k1 / g };
-      }
-      const rem = b - a;
-      if (rem < 1e-14) break;
-      b = 1 / rem;
-    }
-    return null;
-  }
-
-  function simplifyRadicalInt(n) {
-    let outside = 1;
-    let inside = n;
-    for (let d = 2; d * d <= inside; d++) {
-      while (inside % (d * d) === 0) {
-        outside *= d;
-        inside /= (d * d);
-      }
-    }
-    return { outside, inside };
-  }
-
-  const SQUAREFREE_RADICANDS = [
-    2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 26, 29, 30
-  ];
-
-  function formatExactValue(val, includePi = true) {
-    if (Math.abs(val) < 1e-12) return '0';
-    const signStr = val < 0 ? '-' : '';
-    const absVal = Math.abs(val);
-
-    const rat = toRational(val, 10000, 1e-10);
-    if (rat) {
-      return rat.den === 1 ? `${rat.num}` : `${rat.num}/${rat.den}`;
-    }
-
-    if (includePi) {
-      const piRatio = toRational(val / Math.PI, 360, 1e-10);
-      if (piRatio && piRatio.num !== 0) {
-        const absNum = Math.abs(piRatio.num);
-        const piSign = piRatio.num < 0 ? '-' : '';
-        const numPart = absNum === 1 ? 'π' : `${absNum}π`;
-        return piRatio.den === 1 ? `${piSign}${numPart}` : `${piSign}${numPart}/${piRatio.den}`;
-      }
-    }
-
-    for (let den = 1; den <= 24; den++) {
-      const scaledSq = Math.pow(absVal * den, 2);
-      const nearestInt = Math.round(scaledSq);
-      if (nearestInt > 1 && nearestInt <= 50000 && Math.abs(scaledSq - nearestInt) < 1e-8) {
-        const { outside, inside } = simplifyRadicalInt(nearestInt);
-        if (inside === 1) continue;
-        const g = gcd(outside, den);
-        const numCoeff = outside / g;
-        const finalDen = den / g;
-        const radPart = numCoeff === 1 ? `√${inside}` : `${numCoeff}√${inside}`;
-        return finalDen === 1 ? `${signStr}${radPart}` : `${signStr}${radPart}/${finalDen}`;
-      }
-    }
-
-    for (const d of SQUAREFREE_RADICANDS) {
-      const sqrtD = Math.sqrt(d);
-      for (let c = 1; c <= 12; c++) {
-        const target = val * c;
-        for (let b = -12; b <= 12; b++) {
-          if (b === 0) continue;
-          const remA = target - b * sqrtD;
-          const a = Math.round(remA);
-          if (Math.abs(a) >= 1 && Math.abs(a) <= 24 && Math.abs(remA - a) < 1e-8) {
-            const g = gcdThree(a, b, c);
-            const sa = a / g;
-            const sb = b / g;
-            const sc = c / g;
-            const absB = Math.abs(sb);
-            const opSign = sb > 0 ? ' + ' : ' − ';
-            const bTerm = absB === 1 ? `√${d}` : `${absB}√${d}`;
-            const numStr = `${sa}${opSign}${bTerm}`;
-            return sc === 1 ? numStr : `(${numStr})/${sc}`;
-          }
-        }
-      }
-    }
-
-    for (let i = 0; i < SQUAREFREE_RADICANDS.length; i++) {
-      for (let j = i + 1; j < SQUAREFREE_RADICANDS.length; j++) {
-        const d1 = SQUAREFREE_RADICANDS[i];
-        const d2 = SQUAREFREE_RADICANDS[j];
-        const s1 = Math.sqrt(d1);
-        const s2 = Math.sqrt(d2);
-        for (let c = 1; c <= 8; c++) {
-          const candidates = [
-            { num: s1 + s2, str: `√${d1} + √${d2}` },
-            { num: s1 - s2, str: `√${d1} − √${d2}` },
-            { num: s2 - s1, str: `√${d2} − √${d1}` },
-            { num: -s1 - s2, str: `−√${d1} − √${d2}` }
-          ];
-          for (const cand of candidates) {
-            if (Math.abs(val * c - cand.num) < 1e-8) {
-              return c === 1 ? cand.str : `(${cand.str})/${c}`;
-            }
-          }
-        }
-      }
-    }
-
-    return null;
-  }
-
-  // --- MATRIX CALCULATOR & ON-SCREEN KEYPAD LOGIC ---
-  const MAX_SIZE = 6;
-  let sessionPin = null;
-  let isLocked = false;
-  let fullscreenActive = false;
-  let violations = [];
-  let lastResultMatrix = null;
-  let lastScalarResult = null;
-  let lastEigenResult = null;
-  let matrixExactMode = true;
-
-  // Tracks active cell & whether the next digit tap should overwrite the default value
-  const activeMatrixCell = {
-    A: { r: 0, c: 0, fresh: true },
-    B: { r: 0, c: 0, fresh: true }
-  };
-
-  ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
-    const sel = document.getElementById(id);
-    for (let i = 1; i <= MAX_SIZE; i++) {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = i;
-      if (i === 3) opt.selected = true;
-      sel.appendChild(opt);
-    }
-  });
-
-  function parseMatrixCell(rawStr) {
-    const s = String(rawStr || '').trim();
-    if (!s || s === '-' || s === '.') return 0;
-    if (/^[+-]?\d+(\.\d+)?\s*\/\s*[+-]?\d+(\.\d+)?$/.test(s)) {
-      const [num, den] = s.split('/').map(Number);
-      return den !== 0 ? num / den : 0;
-    }
-    const n = parseFloat(s);
-    return isNaN(n) ? 0 : n;
-  }
-
-  function selectMatrixCell(name, r, c, focusInput = false) {
-    const rows = parseInt(document.getElementById(`rows${name}`).value);
-    const cols = parseInt(document.getElementById(`cols${name}`).value);
-    const safeR = Math.min(Math.max(0, r), rows - 1);
-    const safeC = Math.min(Math.max(0, c), cols - 1);
-
-    // Clear previous active highlight inside this matrix
-    const container = document.getElementById(`grid${name}`);
-    container.querySelectorAll('input').forEach(el => el.classList.remove('active-cell'));
-
-    activeMatrixCell[name] = { r: safeR, c: safeC, fresh: true };
-    const targetInp = document.getElementById(`${name}_${safeR}_${safeC}`);
-    if (targetInp) {
-      targetInp.classList.add('active-cell');
-      if (focusInput) {
-        targetInp.focus({ preventScroll: true });
-      }
-    }
-
-    const badge = document.getElementById(`activeCellLabel${name}`);
-    if (badge) {
-      badge.textContent = `Cell (${safeR + 1}, ${safeC + 1})`;
-    }
-  }
-
-  function getActiveCellInput(name) {
-    const state = activeMatrixCell[name];
-    let inp = document.getElementById(`${name}_${state.r}_${state.c}`);
-    if (!inp) {
-      selectMatrixCell(name, 0, 0, false);
-      inp = document.getElementById(`${name}_0_0`);
-    }
-    return inp;
-  }
-
-  // Keypad: Insert character (0-9, ., /)
-  function matrixPadInput(name, ch) {
-    const inp = getActiveCellInput(name);
-    if (!inp) return;
-    const state = activeMatrixCell[name];
-    let val = inp.value;
-
-    if (state.fresh) {
-      if (ch === '.') {
-        val = '0.';
-      } else if (ch === '/') {
-        val = '0/';
-      } else {
-        val = ch;
-      }
-      state.fresh = false;
-    } else {
-      if (ch === '.') {
-        // Allow one decimal point per numerator/denominator part
-        const parts = val.split('/');
-        if (parts[parts.length - 1].includes('.')) return;
-        if (parts[parts.length - 1] === '' || parts[parts.length - 1] === '-') {
-          val += '0.';
-        } else {
-          val += '.';
-        }
-      } else if (ch === '/') {
-        // Allow only one fraction slash
-        if (val.includes('/')) return;
-        if (val === '' || val === '-') {
-          val += '1/';
-        } else {
-          val += '/';
-        }
-      } else {
-        if (val === '0') {
-          val = ch;
-        } else if (val === '-0') {
-          val = '-' + ch;
-        } else {
-          val += ch;
-        }
-      }
-    }
-
-    inp.value = val;
-  }
-
-  // Keypad: Toggle negative sign (+/−)
-  function matrixPadToggleSign(name) {
-    const inp = getActiveCellInput(name);
-    if (!inp) return;
-    const state = activeMatrixCell[name];
-    let val = inp.value.trim();
-
-    if (state.fresh && (val === '0' || val === '')) {
-      inp.value = '-';
-      state.fresh = false;
-      return;
-    }
-
-    state.fresh = false;
-    if (val.startsWith('-')) {
-      inp.value = val.slice(1) || '0';
-      if (inp.value === '0') state.fresh = true;
-    } else if (val === '0' || val === '') {
-      inp.value = '-';
-    } else {
-      inp.value = '-' + val;
-    }
-  }
-
-  // Keypad: Backspace (DEL)
-  function matrixPadBackspace(name) {
-    const inp = getActiveCellInput(name);
-    if (!inp) return;
-    const state = activeMatrixCell[name];
-    let val = inp.value;
-
-    if (val.length <= 1 || (val.length === 2 && val.startsWith('-'))) {
-      inp.value = '0';
-      state.fresh = true;
-    } else {
-      inp.value = val.slice(0, -1);
-      state.fresh = false;
-    }
-  }
-
-  // Keypad: Clear current cell to 0 (C)
-  function matrixPadClearCell(name) {
-    const inp = getActiveCellInput(name);
-    if (!inp) return;
-    inp.value = '0';
-    activeMatrixCell[name].fresh = true;
-  }
-
-  // Keypad: Advance to next cell in reading order (Next →)
-  function matrixPadNext(name) {
-    const rows = parseInt(document.getElementById(`rows${name}`).value);
-    const cols = parseInt(document.getElementById(`cols${name}`).value);
-    const state = activeMatrixCell[name];
-
-    // Normalize lone '-' or trailing '/' before leaving cell
-    const currInp = getActiveCellInput(name);
-    if (currInp && (currInp.value === '-' || currInp.value === '' || currInp.value.endsWith('/'))) {
-      currInp.value = '0';
-    }
-
-    let nextR = state.r;
-    let nextC = state.c + 1;
-    if (nextC >= cols) {
-      nextC = 0;
-      nextR += 1;
-    }
-    if (nextR >= rows) {
-      nextR = 0;
-      nextC = 0;
-    }
-    selectMatrixCell(name, nextR, nextC, false);
-  }
-
-  function buildGrid(name) {
-    const r = parseInt(document.getElementById(`rows${name}`).value);
-    const c = parseInt(document.getElementById(`cols${name}`).value);
-    const container = document.getElementById(`grid${name}`);
-    container.style.gridTemplateColumns = `repeat(${c}, 1fr)`;
-    container.innerHTML = '';
-
-    for (let i = 0; i < r; i++) {
-      for (let j = 0; j < c; j++) {
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        // inputmode="none" suppresses the native iPhone phone/number keyboard
-        // while keeping physical desktop keyboard entry functional!
-        inp.setAttribute('inputmode', 'none');
-        inp.autocomplete = 'off';
-        inp.value = '0';
-        inp.id = `${name}_${i}_${j}`;
-
-        inp.addEventListener('pointerdown', () => {
-          selectMatrixCell(name, i, j, false);
-        });
-
-        inp.addEventListener('focus', () => {
-          selectMatrixCell(name, i, j, false);
-        });
-
-        inp.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            matrixPadNext(name);
-            const nextInp = getActiveCellInput(name);
-            if (nextInp) nextInp.focus();
-          } else if (activeMatrixCell[name].fresh && /^[0-9.\-]$/.test(e.key)) {
-            inp.value = '';
-            activeMatrixCell[name].fresh = false;
-          }
-        });
-
-        container.appendChild(inp);
-      }
-    }
-
-    selectMatrixCell(name, 0, 0, false);
-  }
-
-  function getMatrix(name) {
-    const r = parseInt(document.getElementById(`rows${name}`).value);
-    const c = parseInt(document.getElementById(`cols${name}`).value);
-    const mat = [];
-    for (let i = 0; i < r; i++) {
-      const row = [];
-      for (let j = 0; j < c; j++) {
-        row.push(parseMatrixCell(document.getElementById(`${name}_${i}_${j}`).value));
-      }
-      mat.push(row);
-    }
-    return mat;
-  }
-
-  function formatMatrixEntry(val) {
-    const cleanNum = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(4));
-    if (!matrixExactMode) return `${cleanNum}`;
-    const exact = formatExactValue(val, false);
-    return exact || `${cleanNum}`;
-  }
-
-  function toggleMatrixExactMode() {
-    matrixExactMode = !matrixExactMode;
-    document.getElementById('btnMatrixExactToggle').textContent = matrixExactMode
-      ? 'Mode: Exact (S⇔D)'
-      : 'Mode: Decimal (S⇔D)';
-
-    if (lastResultMatrix) {
-      renderMatrix(lastResultMatrix);
-    } else if (lastScalarResult) {
-      renderScalar(lastScalarResult.label, lastScalarResult.val);
-    } else if (lastEigenResult) {
-      renderEigen(lastEigenResult.label, lastEigenResult.pairs);
-    }
-  }
-
-  function storeResult(targetName) {
-    if (!lastResultMatrix) return;
-    const r = lastResultMatrix.length;
-    const c = lastResultMatrix[0].length;
-    document.getElementById(`rows${targetName}`).value = r;
-    document.getElementById(`cols${targetName}`).value = c;
-    buildGrid(targetName);
-
-    for (let i = 0; i < r; i++) {
-      for (let j = 0; j < c; j++) {
-        const val = lastResultMatrix[i][j];
-        const rat = toRational(val, 10000, 1e-10);
-        if (matrixExactMode && rat && rat.den !== 1) {
-          document.getElementById(`${targetName}_${i}_${j}`).value = `${rat.num}/${rat.den}`;
-        } else {
-          const clean = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(6));
-          document.getElementById(`${targetName}_${i}_${j}`).value = clean;
-        }
-      }
-    }
-    selectMatrixCell(targetName, 0, 0, false);
-  }
-
-  function clearMatrix(name) {
-    const r = parseInt(document.getElementById(`rows${name}`).value);
-    const c = parseInt(document.getElementById(`cols${name}`).value);
-    for (let i = 0; i < r; i++)
-      for (let j = 0; j < c; j++)
-        document.getElementById(`${name}_${i}_${j}`).value = 0;
-    selectMatrixCell(name, 0, 0, false);
-  }
-
-  function identityMatrix(name) {
-    const r = parseInt(document.getElementById(`rows${name}`).value);
-    const c = parseInt(document.getElementById(`cols${name}`).value);
-    for (let i = 0; i < r; i++)
-      for (let j = 0; j < c; j++)
-        document.getElementById(`${name}_${i}_${j}`).value = (i === j ? 1 : 0);
-    selectMatrixCell(name, 0, 0, false);
-  }
-
-  function multiplyMatrices(M1, M2, label1, label2) {
-    if (M1[0].length !== M2.length) {
-      throw `Cannot multiply ${label1} × ${label2}: ${label1} columns (${M1[0].length}) must equal ${label2} rows (${M2.length}).`;
-    }
-    const res = Array.from({ length: M1.length }, () => Array(M2[0].length).fill(0));
-    for (let i = 0; i < M1.length; i++) {
-      for (let j = 0; j < M2[0].length; j++) {
-        for (let k = 0; k < M2.length; k++) {
-          res[i][j] += M1[i][k] * M2[k][j];
-        }
-      }
-    }
-    return res;
-  }
-
-  function transposeMatrix(M) {
-    return M[0].map((_, c) => M.map(r => r[c]));
-  }
-
-  function renderScalar(label, val) {
-    lastResultMatrix = null;
-    lastScalarResult = { label, val };
-    lastEigenResult = null;
-    document.getElementById('storeActions').style.display = 'none';
-    const formatted = formatMatrixEntry(val);
-    const dec = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(6));
-    const subNote = (matrixExactMode && formatted !== `${dec}`)
-      ? ` <span style="color: var(--muted); font-size: 0.9rem;">(≈ ${dec})</span>`
-      : '';
-    document.getElementById('output').innerHTML = `<strong>${label} =</strong> ${formatted}${subNote}`;
-  }
-
-  function solveRealEigenvalues(M) {
-    const n = M.length;
-    if (n !== M[0].length) throw "Eigenvalues require a square matrix.";
-    if (n !== 2 && n !== 3) throw "Eigenvalues & Eigenvectors are supported for 2×2 and 3×3 matrices.";
-
-    if (n === 2) {
-      const tr = M[0][0] + M[1][1];
-      const det = M[0][0] * M[1][1] - M[0][1] * M[1][0];
-      const disc = tr * tr - 4 * det;
-      if (disc < -1e-9) {
-        const realPart = tr / 2;
-        const imagPart = Math.sqrt(-disc) / 2;
-        return {
-          complexNote: `Complex eigenvalues: ${formatMatrixEntry(realPart)} ± ${formatMatrixEntry(imagPart)}i (no real eigenvectors)`
-        };
-      }
-      if (Math.abs(disc) <= 1e-9) {
-        return { values: [tr / 2] };
-      }
-      const s = Math.sqrt(disc);
-      return { values: [(tr + s) / 2, (tr - s) / 2] };
-    }
-
-    const a11 = M[0][0], a12 = M[0][1], a13 = M[0][2];
-    const a21 = M[1][0], a22 = M[1][1], a23 = M[1][2];
-    const a31 = M[2][0], a32 = M[2][1], a33 = M[2][2];
-
-    const tr = a11 + a22 + a33;
-    const c1 = (a11 * a22 - a12 * a21) + (a11 * a33 - a13 * a31) + (a22 * a33 - a23 * a32);
-    const det = determinant(M);
-
-    const p = c1 - (tr * tr) / 3;
-    const q = (-2 * tr * tr * tr) / 27 + (tr * c1) / 3 - det;
-    const D = (q * q) / 4 + (p * p * p) / 27;
-
-    let rawRoots = [];
-    if (D > 1e-9) {
-      const sqrtD = Math.sqrt(D);
-      const u = Math.cbrt(-q / 2 + sqrtD);
-      const v = Math.cbrt(-q / 2 - sqrtD);
-      rawRoots = [u + v + tr / 3];
-    } else if (Math.abs(D) <= 1e-9) {
-      if (Math.abs(q) <= 1e-12) {
-        rawRoots = [tr / 3];
-      } else {
-        const u = Math.cbrt(-q / 2);
-        rawRoots = [2 * u + tr / 3, -u + tr / 3];
-      }
-    } else {
-      const r = Math.sqrt(-p / 3);
-      const cosPhi = Math.min(1, Math.max(-1, -q / (2 * r * r * r)));
-      const phi = Math.acos(cosPhi);
-      for (let k = 0; k < 3; k++) {
-        rawRoots.push(2 * r * Math.cos((phi + 2 * Math.PI * k) / 3) + tr / 3);
-      }
-    }
-
-    const polished = rawRoots.map(lam => {
-      let x = lam;
-      for (let it = 0; it < 15; it++) {
-        const fx = x * x * x - tr * x * x + c1 * x - det;
-        const dfx = 3 * x * x - 2 * tr * x + c1;
-        if (Math.abs(dfx) < 1e-12) break;
-        x = x - fx / dfx;
-      }
-      return Math.abs(x) < 1e-10 ? 0 : x;
-    });
-
-    polished.sort((a, b) => b - a);
-    const unique = [];
-    for (const val of polished) {
-      if (!unique.some(u => Math.abs(u - val) < 1e-6)) {
-        unique.push(val);
-      }
-    }
-    return { values: unique, partialComplex: D > 1e-9 };
-  }
-
-  function rrefWithTol(M, tol = 1e-6) {
-    const A = M.map(r => [...r]);
-    const rows = A.length, cols = A[0].length;
-    let lead = 0;
-    for (let r = 0; r < rows; r++) {
-      if (cols <= lead) break;
-      let i = r;
-      while (Math.abs(A[i][lead]) < tol) {
-        i++;
-        if (rows === i) {
-          i = r;
-          lead++;
-          if (cols === lead) return A;
-        }
-      }
-      [A[i], A[r]] = [A[r], A[i]];
-      const val = A[r][lead];
-      A[r] = A[r].map(x => x / val);
-      for (let k = 0; k < rows; k++) {
-        if (k !== r) {
-          const factor = A[k][lead];
-          A[k] = A[k].map((x, j) => x - factor * A[r][j]);
-        }
-      }
-      lead++;
-    }
-    return A;
-  }
-
-  function cleanEigenvector(vec) {
-    let lastNonZero = 0;
-    for (let i = vec.length - 1; i >= 0; i--) {
-      if (Math.abs(vec[i]) > 1e-6) {
-        lastNonZero = vec[i];
-        break;
-      }
-    }
-    if (Math.abs(lastNonZero) > 1e-9) {
-      vec = vec.map(v => v / lastNonZero);
-    }
-
-    const rats = vec.map(v => toRational(v, 200, 1e-6));
-    if (rats.every(r => r !== null)) {
-      let lcmDen = 1;
-      rats.forEach(r => {
-        lcmDen = (lcmDen * r.den) / gcd(lcmDen, r.den);
-      });
-      vec = rats.map(r => (r.num * lcmDen) / r.den);
-      const nonZeros = vec.filter(v => Math.abs(v) > 1e-9).map(v => Math.abs(Math.round(v)));
-      if (nonZeros.length) {
-        const common = nonZeros.reduce((acc, v) => gcd(acc, v));
-        if (common > 1) vec = vec.map(v => v / common);
-      }
-    }
-    return vec.map(v => (Math.abs(v) < 1e-9 ? 0 : v));
-  }
-
-  function computeNullspaceBasis(M) {
-    const n = M.length;
-    const R = rrefWithTol(M, 1e-6);
-    const pivotCols = [];
-    for (let r = 0; r < n; r++) {
-      const c = R[r].findIndex(v => Math.abs(v - 1) < 1e-5);
-      if (c !== -1 && R[r].slice(0, c).every(v => Math.abs(v) < 1e-5)) {
-        pivotCols.push({ row: r, col: c });
-      }
-    }
-
-    const pivotColSet = new Set(pivotCols.map(p => p.col));
-    const freeCols = [];
-    for (let c = 0; c < n; c++) {
-      if (!pivotColSet.has(c)) freeCols.push(c);
-    }
-
-    if (freeCols.length === 0) {
-      const fallback = Array(n).fill(0);
-      fallback[n - 1] = 1;
-      for (const p of pivotCols) {
-        fallback[p.col] = -R[p.row][n - 1];
-      }
-      return [cleanEigenvector(fallback)];
-    }
-
-    return freeCols.map(fc => {
-      const vec = Array(n).fill(0);
-      vec[fc] = 1;
-      for (const p of pivotCols) {
-        vec[p.col] = -R[p.row][fc];
-      }
-      return cleanEigenvector(vec);
-    });
-  }
-
-  function computeEigenSystem(M, label) {
-    const solved = solveRealEigenvalues(M);
-    if (solved.complexNote) {
-      return { label, complexNote: solved.complexNote, pairs: [] };
-    }
-    const pairs = solved.values.map(lambda => {
-      const shifted = M.map((row, i) =>
-        row.map((val, j) => (i === j ? val - lambda : val))
-      );
-      const vectors = computeNullspaceBasis(shifted);
-      return { lambda, vectors };
-    });
-    return { label, pairs, partialComplex: solved.partialComplex };
-  }
-
-  function renderEigen(label, pairs, complexNote = null, partialComplex = false) {
-    lastResultMatrix = null;
-    lastScalarResult = null;
-    lastEigenResult = { label, pairs, complexNote, partialComplex };
-    document.getElementById('storeActions').style.display = 'none';
-
-    const out = document.getElementById('output');
-    if (complexNote) {
-      out.innerHTML = `<div style="color: #fde047;">${complexNote}</div>`;
-      return;
-    }
-
-    let html = '';
-    if (partialComplex) {
-      html += `<div style="color: #fde047; font-size: 0.85rem; margin-bottom: 0.5rem;">Note: This 3×3 matrix has 1 real eigenvalue and 2 complex conjugate eigenvalues.</div>`;
-    }
-    html += '<div class="eigen-grid">';
-    pairs.forEach((pair, idx) => {
-      const lamStr = formatMatrixEntry(pair.lambda);
-      const decStr = Math.abs(pair.lambda) < 1e-10 ? '0' : Number(pair.lambda.toFixed(5));
-      const approxNote = (matrixExactMode && lamStr !== `${decStr}`)
-        ? ` <span style="font-size: 0.8rem; color: var(--muted); font-weight: normal;">(≈ ${decStr})</span>`
-        : '';
-
-      const vecsHtml = pair.vectors.map((vec, vIdx) => {
-        const rows = vec.map(v => `<div>${formatMatrixEntry(v)}</div>`).join('');
-        return `
-          <div class="eigen-vec-row">
-            <span>v${pair.vectors.length > 1 ? `<sub>${idx + 1},${vIdx + 1}</sub>` : `<sub>${idx + 1}</sub>`} =</span>
-            <div class="eigen-vec-box">${rows}</div>
-          </div>
-        `;
-      }).join('');
-
-      html += `
-        <div class="eigen-item">
-          <div class="eigen-lambda">λ<sub>${idx + 1}</sub> = ${lamStr}${approxNote}</div>
-          ${vecsHtml}
-        </div>
-      `;
-    });
-    html += '</div>';
-    out.innerHTML = html;
-  }
-
-  function calculate(op) {
-    const A = getMatrix('A');
-    const B = getMatrix('B');
-    const out = document.getElementById('output');
-    const opLabel = document.getElementById('opLabel');
-    const storeActions = document.getElementById('storeActions');
-
-    lastResultMatrix = null;
-    lastScalarResult = null;
-    lastEigenResult = null;
-    storeActions.style.display = 'none';
-
-    try {
-      if (op === 'add' || op === 'sub') {
-        if (A.length !== B.length || A[0].length !== B[0].length)
-          throw "Matrices must have identical dimensions for addition/subtraction.";
-        opLabel.textContent = op === 'add' ? '(A + B)' : '(A − B)';
-        const res = A.map((row, i) => row.map((v, j) => op === 'add' ? v + B[i][j] : v - B[i][j]));
-        renderMatrix(res);
-      } else if (op === 'mulAB') {
-        opLabel.textContent = '(A × B)';
-        renderMatrix(multiplyMatrices(A, B, 'Matrix A', 'Matrix B'));
-      } else if (op === 'mulBA') {
-        opLabel.textContent = '(B × A)';
-        renderMatrix(multiplyMatrices(B, A, 'Matrix B', 'Matrix A'));
-      } else if (op === 'transA') {
-        opLabel.textContent = '(Transpose of A)';
-        renderMatrix(transposeMatrix(A));
-      } else if (op === 'transB') {
-        opLabel.textContent = '(Transpose of B)';
-        renderMatrix(transposeMatrix(B));
-      } else if (op === 'detA') {
-        if (A.length !== A[0].length) throw "Determinant requires a square matrix.";
-        opLabel.textContent = '(Determinant of A)';
-        renderScalar('det(A)', determinant(A));
-      } else if (op === 'detB') {
-        if (B.length !== B[0].length) throw "Determinant requires a square matrix.";
-        opLabel.textContent = '(Determinant of B)';
-        renderScalar('det(B)', determinant(B));
-      } else if (op === 'invA') {
-        if (A.length !== A[0].length) throw "Inverse requires a square matrix.";
-        opLabel.textContent = '(Inverse of A)';
-        renderMatrix(inverse(A, 'Matrix A'));
-      } else if (op === 'invB') {
-        if (B.length !== B[0].length) throw "Inverse requires a square matrix.";
-        opLabel.textContent = '(Inverse of B)';
-        renderMatrix(inverse(B, 'Matrix B'));
-      } else if (op === 'rrefA') {
-        opLabel.textContent = '(RREF of A)';
-        renderMatrix(rref(A));
-      } else if (op === 'rrefB') {
-        opLabel.textContent = '(RREF of B)';
-        renderMatrix(rref(B));
-      } else if (op === 'eigenA') {
-        opLabel.textContent = '(Eigenvalues & Eigenvectors of A)';
-        const sys = computeEigenSystem(A, 'A');
-        renderEigen('A', sys.pairs, sys.complexNote, sys.partialComplex);
-      } else if (op === 'eigenB') {
-        opLabel.textContent = '(Eigenvalues & Eigenvectors of B)';
-        const sys = computeEigenSystem(B, 'B');
-        renderEigen('B', sys.pairs, sys.complexNote, sys.partialComplex);
-      }
-    } catch (err) {
-      opLabel.textContent = '';
-      out.innerHTML = `<span style="color:#fca5a5;">${err}</span>`;
-    }
-  }
-
-  function determinant(M) {
-    const n = M.length;
-    if (n === 1) return M[0][0];
-    if (n === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
-    let det = 0;
-    for (let c = 0; c < n; c++) {
-      const sub = M.slice(1).map(row => row.filter((_, idx) => idx !== c));
-      det += ((c % 2 === 0 ? 1 : -1) * M[0][c] * determinant(sub));
-    }
-    return det;
-  }
-
-  function rref(M) {
-    const A = M.map(r => [...r]);
-    const rows = A.length, cols = A[0].length;
-    let lead = 0;
-    for (let r = 0; r < rows; r++) {
-      if (cols <= lead) break;
-      let i = r;
-      while (Math.abs(A[i][lead]) < 1e-10) {
-        i++;
-        if (rows === i) {
-          i = r;
-          lead++;
-          if (cols === lead) return A;
-        }
-      }
-      [A[i], A[r]] = [A[r], A[i]];
-      const val = A[r][lead];
-      A[r] = A[r].map(x => x / val);
-      for (let i = 0; i < rows; i++) {
-        if (i !== r) {
-          const factor = A[i][lead];
-          A[i] = A[i].map((x, j) => x - factor * A[r][j]);
-        }
-      }
-      lead++;
-    }
-    return A;
-  }
-
-  function inverse(M, label = 'Matrix') {
-    const n = M.length;
-    if (Math.abs(determinant(M)) < 1e-10) throw `${label} is singular (determinant is 0) and has no inverse.`;
-    const aug = M.map((row, i) => [
-      ...row,
-      ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
-    ]);
-    const reduced = rref(aug);
-    return reduced.map(row => row.slice(n));
-  }
-
-  function renderMatrix(M) {
-    lastResultMatrix = M;
-    lastScalarResult = null;
-    lastEigenResult = null;
-    document.getElementById('storeActions').style.display = 'flex';
-    let html = '<table class="result-table">';
-    M.forEach(row => {
-      html += '<tr>';
-      row.forEach(val => {
-        html += `<td>${formatMatrixEntry(val)}</td>`;
-      });
-      html += '</tr>';
-    });
-    html += '</table>';
-    document.getElementById('output').innerHTML = html;
-  }
-
+<!-- ... existing code ... -->
   // --- 2D GRAPHING CALCULATOR ENGINE ---
   const EQ_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
   let graphCoordMode = 'rect';
@@ -2354,212 +394,90 @@
   let savedPolarEqs = ['3*cos(3*theta)', '2 + 2*sin(theta)', '', ''];
   let activeGraphInput = document.getElementById('eq0');
 
+  function setActive2dInput(el, labelText) {
+    if (!el) return;
+    document.querySelectorAll('#graphView .graph-active-input').forEach(inp => {
+      inp.classList.remove('graph-active-input');
+    });
+    activeGraphInput = el;
+    el.classList.add('graph-active-input');
+    const badge = document.getElementById('active2dFieldLabel');
+    if (badge && labelText) {
+      badge.textContent = labelText;
+    }
+  }
+
+  function trigger2dTargetUpdate(inp) {
+    if (inp && (inp.id === 'tblStart' || inp.id === 'tblStep')) {
+      buildValueTable();
+    } else {
+      onGraphInputChange();
+    }
+  }
+
+  function graph2dPadInsert(token) {
+    const fallback = graphCoordMode === 'param'
+      ? document.getElementById('px0')
+      : document.getElementById('eq0');
+    const inp = activeGraphInput || fallback;
+    if (!inp) return;
+    if (!inp.classList.contains('graph-active-input')) {
+      setActive2dInput(inp, document.getElementById('active2dFieldLabel')?.textContent || 'y₁');
+    }
+
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+    const cursor = start + token.length;
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(cursor, cursor);
+    trigger2dTargetUpdate(inp);
+  }
+
+  function graph2dPadPrimaryVar() {
+    const sym = graphCoordMode === 'polar' ? 'θ' : (graphCoordMode === 'param' ? 't' : 'x');
+    graph2dPadInsert(sym);
+  }
+
+  function graph2dPadBackspace() {
+    const inp = activeGraphInput || document.getElementById('eq0');
+    if (!inp) return;
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    if (start !== end) {
+      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+      inp.setSelectionRange(start, start);
+    } else if (start > 0) {
+      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+      inp.setSelectionRange(start - 1, start - 1);
+    }
+    inp.focus({ preventScroll: true });
+    trigger2dTargetUpdate(inp);
+  }
+
+  function graph2dPadClearField() {
+    const inp = activeGraphInput || document.getElementById('eq0');
+    if (!inp) return;
+    inp.value = '';
+    inp.focus({ preventScroll: true });
+    trigger2dTargetUpdate(inp);
+  }
+
   let view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
   let isDragging = false;
   let dragStart = { x: 0, y: 0 };
   let pointerDownPos = { x: 0, y: 0 };
-
-  let traceEnabled = true;
-  let tracedPoint = null;
-  let specialPoints = [];
-  let tableExactMode = true;
-
-  function onGraphInputChange() {
-    specialPoints = [];
-    document.getElementById('specialPointsBar').style.display = 'none';
-    drawGraph();
-    buildValueTable();
-  }
-
-  function clearSpecialPoints() {
-    specialPoints = [];
-    document.getElementById('specialPointsBar').style.display = 'none';
-    drawGraph();
-  }
-
-  function solveZerosInView(gFn) {
-    const N = 2000;
-    const dx = (view.xMax - view.xMin) / N;
-    const roots = [];
-
-    const addRoot = r => {
-      const clean = Math.abs(r) < 1e-9 ? 0 : r;
-      if (!roots.some(existing => Math.abs(existing - clean) < 1e-4)) {
-        roots.push(clean);
-      }
-    };
-
-    let prevX = view.xMin;
-    let prevY = gFn(prevX);
-
-    for (let i = 1; i <= N; i++) {
-      const currX = view.xMin + i * dx;
-      const currY = gFn(currX);
-
-      if (isFinite(currY) && Math.abs(currY) < 1e-11) {
-        addRoot(currX);
-      } else if (isFinite(prevY) && isFinite(currY) && prevY * currY < 0 && Math.abs(currY - prevY) < 1e4) {
-        let lo = prevX, hi = currX, fLo = prevY;
-        for (let iter = 0; iter < 50; iter++) {
-          const mid = (lo + hi) / 2;
-          const fMid = gFn(mid);
-          if (!isFinite(fMid)) break;
-          if (Math.abs(fMid) < 1e-12 || (hi - lo) / 2 < 1e-11) {
-            lo = hi = mid;
-            break;
-          }
-          if (fLo * fMid <= 0) {
-            hi = mid;
-          } else {
-            lo = mid;
-            fLo = fMid;
-          }
-        }
-        const rootX = (lo + hi) / 2;
-        if (Math.abs(gFn(rootX)) < 1e-4) {
-          addRoot(rootX);
-        }
-      }
-      prevX = currX;
-      prevY = currY;
-    }
-    return roots;
-  }
-
-  function formatPointPair(x, y) {
-    const xExact = formatExactValue(x, false);
-    const yExact = formatExactValue(y, false);
-    const xStr = xExact || Number(x.toFixed(4));
-    const yStr = yExact || Number(y.toFixed(4));
-    return `(${xStr}, ${yStr})`;
-  }
-
-  function findCartesianRoots() {
-    if (graphCoordMode !== 'rect') return;
-    const bar = document.getElementById('specialPointsBar');
-    const txt = document.getElementById('specialPointsText');
-    const raw1 = document.getElementById('eq0').value;
-
-    let fn1;
-    try {
-      fn1 = compileGraphExpression(raw1, 'x');
-    } catch (e) {
-      txt.textContent = e.message;
-      bar.style.display = 'flex';
-      return;
-    }
-
-    if (!fn1) {
-      txt.textContent = 'Enter a function in y₁ first.';
-      bar.style.display = 'flex';
-      return;
-    }
-
-    const xs = solveZerosInView(x => {
-      try { return fn1(x); } catch { return NaN; }
-    });
-
-    if (!xs.length) {
-      specialPoints = [];
-      txt.textContent = 'No roots (x-intercepts) for y₁ in the current view.';
-    } else {
-      specialPoints = xs.map(x => ({ x, y: 0, label: formatPointPair(x, 0) }));
-      txt.textContent = `Roots of y₁:  ${specialPoints.map(p => p.label).join(' ,   ')}`;
-    }
-    bar.style.display = 'flex';
-    drawGraph();
-  }
-
-  function findCartesianIntersections() {
-    if (graphCoordMode !== 'rect') return;
-    const bar = document.getElementById('specialPointsBar');
-    const txt = document.getElementById('specialPointsText');
-    const raw1 = document.getElementById('eq0').value;
-    const raw2 = document.getElementById('eq1').value;
-
-    let fn1, fn2;
-    try {
-      fn1 = compileGraphExpression(raw1, 'x');
-      fn2 = compileGraphExpression(raw2, 'x');
-    } catch (e) {
-      txt.textContent = e.message;
-      bar.style.display = 'flex';
-      return;
-    }
-
-    if (!fn1 || !fn2) {
-      txt.textContent = 'Enter functions in both y₁ and y₂ to find intersections.';
-      bar.style.display = 'flex';
-      return;
-    }
-
-    const xs = solveZerosInView(x => {
-      try { return fn1(x) - fn2(x); } catch { return NaN; }
-    });
-
-    if (!xs.length) {
-      specialPoints = [];
-      txt.textContent = 'No intersections between y₁ and y₂ in the current view.';
-    } else {
-      specialPoints = xs.map(x => {
-        const y = fn1(x);
-        const cleanY = Math.abs(y) < 1e-9 ? 0 : y;
-        return { x, y: cleanY, label: formatPointPair(x, cleanY) };
-      });
-      txt.textContent = `Intersections (y₁ ∩ y₂):  ${specialPoints.map(p => p.label).join(' ,   ')}`;
-    }
-    bar.style.display = 'flex';
-    drawGraph();
-  }
-
-  function setGraphCoordMode(mode) {
-    if (mode === graphCoordMode) return;
-
-    if (graphCoordMode === 'rect') {
-      savedRectEqs = [0, 1, 2, 3].map(i => document.getElementById(`eq${i}`).value);
-    } else if (graphCoordMode === 'polar') {
-      savedPolarEqs = [0, 1, 2, 3].map(i => document.getElementById(`eq${i}`).value);
-    }
-
-    graphCoordMode = mode;
-    tracedPoint = null;
-    specialPoints = [];
-    document.getElementById('specialPointsBar').style.display = 'none';
-    document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
-
-    document.getElementById('btnGraphRect').classList.toggle('active', mode === 'rect');
-    document.getElementById('btnGraphPolar').classList.toggle('active', mode === 'polar');
-    document.getElementById('btnGraphParam').classList.toggle('active', mode === 'param');
-
-    document.getElementById('btnFindRoots').style.display = mode === 'rect' ? 'inline-block' : 'none';
-    document.getElementById('btnFindIntersect').style.display = mode === 'rect' ? 'inline-block' : 'none';
-
-    const boundsBox = document.getElementById('paramBoundsBox');
-    const stdContainer = document.getElementById('standardEqContainer');
-    const paramContainer = document.getElementById('parametricEqContainer');
-    const varBtn = document.getElementById('insertVarBtn');
-    const helpBox = document.getElementById('graphSyntaxHelp');
-    const traceSel = document.getElementById('traceCurveSelect');
-
-    if (mode === 'polar') {
-      boundsBox.style.display = 'grid';
-      stdContainer.style.display = 'block';
-      paramContainer.style.display = 'none';
-      varBtn.style.display = 'inline-block';
-      varBtn.textContent = 'Insert θ';
-      document.getElementById('boundMinLabel').textContent = 'θ min (rad)';
-      document.getElementById('boundMaxLabel').textContent = 'θ max (rad)';
-      document.getElementById('paramMin').value = '0';
-      document.getElementById('paramMax').value = '2*pi';
-
+<!-- ... existing code ... -->
       const placeholders = ['e.g. 3*cos(3*theta)', 'e.g. 2 + 2*sin(theta)', 'e.g. theta / 2', 'e.g. 4*sin(2*θ)'];
       for (let i = 0; i < 4; i++) {
         document.getElementById(`eqLabel${i}`).textContent = `r${['₁','₂','₃','₄'][i]} =`;
         const inp = document.getElementById(`eq${i}`);
         inp.value = savedPolarEqs[i];
         inp.placeholder = placeholders[i];
+        inp.setAttribute('onfocus', `setActive2dInput(this, 'r${['₁','₂','₃','₄'][i]}')`);
       }
-      activeGraphInput = document.getElementById('eq0');
+      document.getElementById('gk2dVarBtn').textContent = 'θ';
+      setActive2dInput(document.getElementById('eq0'), 'r₁');
 
       traceSel.innerHTML = `
         <option value="0">r₁</option>
@@ -2590,7 +508,8 @@
       document.getElementById('boundMaxLabel').textContent = 't max';
       document.getElementById('paramMin').value = '0';
       document.getElementById('paramMax').value = '2*pi';
-      activeGraphInput = document.getElementById('px0');
+      document.getElementById('gk2dVarBtn').textContent = 't';
+      setActive2dInput(document.getElementById('px0'), 'x₁(t)');
 
       traceSel.innerHTML = `
         <option value="0">Curve 1 (x₁, y₁)</option>
@@ -2622,8 +541,10 @@
         const inp = document.getElementById(`eq${i}`);
         inp.value = savedRectEqs[i];
         inp.placeholder = placeholders[i];
+        inp.setAttribute('onfocus', `setActive2dInput(this, 'y${['₁','₂','₃','₄'][i]}')`);
       }
-      activeGraphInput = document.getElementById('eq0');
+      document.getElementById('gk2dVarBtn').textContent = 'x';
+      setActive2dInput(document.getElementById('eq0'), 'y₁');
 
       traceSel.innerHTML = `
         <option value="0">y₁</option>
@@ -2649,735 +570,70 @@
 
     onGraphInputChange();
   }
-
-  function insertGraphVarSymbol() {
-    const sym = graphCoordMode === 'polar' ? 'θ' : 't';
-    const fallback = graphCoordMode === 'polar' ? document.getElementById('eq0') : document.getElementById('px0');
-    const inp = activeGraphInput || fallback;
-    const start = inp.selectionStart ?? inp.value.length;
-    const end = inp.selectionEnd ?? inp.value.length;
-    inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
-    inp.focus();
-    inp.setSelectionRange(start + sym.length, start + sym.length);
-    onGraphInputChange();
-  }
-
-  function compileGraphExpression(raw, varName = 'x') {
-    let expr = raw.trim().toLowerCase();
-    if (!expr) return null;
-
-    if (varName === 'x') {
-      expr = expr.replace(/^y\s*=\s*/, '');
-    } else if (varName === 'theta') {
-      expr = expr.replace(/^r\s*=\s*/, '').replace(/θ/g, 'theta');
-    } else if (varName === 't') {
-      expr = expr.replace(/^[xy]\s*(\(t\))?\s*=\s*/, '');
-    }
-
-    const vPattern = varName;
-
-    expr = expr
-      .replace(new RegExp(`(\\d)(${vPattern}|\\(|sin|cos|tan|sqrt|abs|ln|log|exp|pi|e\\b)`, 'g'), '$1*$2')
-      .replace(new RegExp(`(\\))(${vPattern}|\\d|\\()`, 'g'), '$1*$2')
-      .replace(new RegExp(`\\b(${vPattern}|pi)\\s*\\(`, 'g'), '$1*(');
-
-    expr = expr
-      .replace(/\^/g, '**')
-      .replace(/\bsin\b/g, 'Math.sin')
-      .replace(/\bcos\b/g, 'Math.cos')
-      .replace(/\btan\b/g, 'Math.tan')
-      .replace(/\bsqrt\b/g, 'Math.sqrt')
-      .replace(/\babs\b/g, 'Math.abs')
-      .replace(/\bln\b/g, 'Math.log')
-      .replace(/\blog\b/g, 'Math.log10')
-      .replace(/\bexp\b/g, 'Math.exp')
-      .replace(/\bpi\b/g, 'Math.PI')
-      .replace(/\be\b/g, 'Math.E');
-
-    const sanitized = expr
-      .replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log|exp|PI|E)/g, '')
-      .replace(new RegExp(`\\b${vPattern}\\b`, 'g'), '');
-
-    if (/[^0-9+\-*/().,\s]/.test(sanitized)) {
-      throw new Error(`Invalid syntax in "${raw}"`);
-    }
-
-    const fn = new Function(varName, `return ${expr};`);
-    fn(1);
-    return fn;
-  }
-
-  function evalBoundExpr(raw, fallback) {
-    try {
-      const fn = compileGraphExpression(raw, 'x');
-      if (!fn) return fallback;
-      const v = fn(0);
-      return (typeof v === 'number' && isFinite(v)) ? v : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function resizeCanvas() {
-    const canvas = document.getElementById('graphCanvas');
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width === 0) return;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-  }
-
-  function getNiceStep(range) {
-    const rough = range / 10;
-    const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
-    const norm = rough / pow10;
-    if (norm < 1.5) return 1 * pow10;
-    if (norm < 3.5) return 2 * pow10;
-    if (norm < 7.5) return 5 * pow10;
-    return 10 * pow10;
-  }
-
-  function drawGraph() {
-    const canvas = document.getElementById('graphCanvas');
-    if (!canvas.width) resizeCanvas();
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.width / dpr;
-    const h = canvas.height / dpr;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, w, h);
-
-    const toPxX = x => ((x - view.xMin) / (view.xMax - view.xMin)) * w;
-    const toPxY = y => h - ((y - view.yMin) / (view.yMax - view.yMin)) * h;
-
-    const xStep = getNiceStep(view.xMax - view.xMin);
-    const yStep = getNiceStep(view.yMax - view.yMin);
-
-    ctx.lineWidth = 1;
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillStyle = '#64748b';
-
-    if (graphCoordMode === 'polar') {
-      const originX = toPxX(0);
-      const originY = toPxY(0);
-      const pxPerUnitX = w / (view.xMax - view.xMin);
-      const pxPerUnitY = h / (view.yMax - view.yMin);
-      const rStep = getNiceStep(Math.max(view.xMax - view.xMin, view.yMax - view.yMin));
-
-      const corners = [
-        Math.hypot(view.xMin, view.yMin),
-        Math.hypot(view.xMax, view.yMin),
-        Math.hypot(view.xMin, view.yMax),
-        Math.hypot(view.xMax, view.yMax)
-      ];
-      const maxR = Math.max(...corners);
-
-      ctx.strokeStyle = '#1e293b';
-      for (let k = 0; k < 12; k++) {
-        const ang = (k * Math.PI) / 6;
-        ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        ctx.lineTo(
-          originX + Math.cos(ang) * maxR * pxPerUnitX * 1.2,
-          originY - Math.sin(ang) * maxR * pxPerUnitY * 1.2
-        );
-        ctx.stroke();
-      }
-
-      for (let r = rStep; r <= maxR; r += rStep) {
-        ctx.beginPath();
-        ctx.ellipse(originX, originY, r * pxPerUnitX, r * pxPerUnitY, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const labelPx = toPxX(r);
-        if (labelPx > 10 && labelPx < w - 25) {
-          const yLabel = Math.min(Math.max(originY - 4, 14), h - 6);
-          ctx.fillText(Number(r.toFixed(4)), labelPx + 3, yLabel);
-        }
-      }
-    } else {
-      const firstX = Math.ceil(view.xMin / xStep) * xStep;
-      for (let x = firstX; x <= view.xMax; x += xStep) {
-        const px = toPxX(x);
-        ctx.strokeStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, h);
-        ctx.stroke();
-
-        if (Math.abs(x) > 1e-9) {
-          const yAxisPx = Math.min(Math.max(toPxY(0), 14), h - 6);
-          ctx.fillText(Number(x.toFixed(4)), px + 3, yAxisPx - 4);
-        }
-      }
-
-      const firstY = Math.ceil(view.yMin / yStep) * yStep;
-      for (let y = firstY; y <= view.yMax; y += yStep) {
-        const py = toPxY(y);
-        ctx.strokeStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(0, py);
-        ctx.lineTo(w, py);
-        ctx.stroke();
-
-        if (Math.abs(y) > 1e-9) {
-          const xAxisPx = Math.min(Math.max(toPxX(0), 6), w - 32);
-          ctx.fillText(Number(y.toFixed(4)), xAxisPx + 5, py - 3);
-        }
-      }
-    }
-
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.5;
-    if (view.yMin <= 0 && view.yMax >= 0) {
-      const y0 = toPxY(0);
-      ctx.beginPath();
-      ctx.moveTo(0, y0);
-      ctx.lineTo(w, y0);
-      ctx.stroke();
-    }
-    if (view.xMin <= 0 && view.xMax >= 0) {
-      const x0 = toPxX(0);
-      ctx.beginPath();
-      ctx.moveTo(x0, 0);
-      ctx.lineTo(x0, h);
-      ctx.stroke();
-    }
-
-    const errBox = document.getElementById('graphError');
-    errBox.textContent = '';
-
-    if (graphCoordMode === 'polar') {
-      const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
-      const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
-
-      if (tMax <= tMin) {
-        errBox.textContent = 'θ max must be greater than θ min.';
-        ctx.restore();
-        return;
-      }
-
-      for (let idx = 0; idx < 4; idx++) {
-        const raw = document.getElementById(`eq${idx}`).value;
-        if (!raw.trim()) continue;
-
-        let fn;
-        try {
-          fn = compileGraphExpression(raw, 'theta');
-        } catch (e) {
-          errBox.textContent = e.message;
-          continue;
-        }
-
-        ctx.strokeStyle = EQ_COLORS[idx];
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-
-        let penDown = false;
-        let prevPx = null;
-        let prevPy = null;
-        const span = tMax - tMin;
-        const samples = Math.min(Math.max(Math.ceil(span * 240), 720), 6000);
-
-        for (let s = 0; s <= samples; s++) {
-          const theta = tMin + (s / samples) * span;
-          let r;
-          try { r = fn(theta); } catch { penDown = false; continue; }
-
-          if (typeof r !== 'number' || !isFinite(r) || isNaN(r)) {
-            penDown = false;
-            continue;
-          }
-
-          const px = toPxX(r * Math.cos(theta));
-          const py = toPxY(r * Math.sin(theta));
-
-          if (penDown && prevPx !== null && Math.hypot(px - prevPx, py - prevPy) > Math.max(w, h) * 0.6) {
-            penDown = false;
-          }
-
-          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
-          else { ctx.lineTo(px, py); }
-          prevPx = px;
-          prevPy = py;
-        }
-        ctx.stroke();
-      }
-    } else if (graphCoordMode === 'param') {
-      const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
-      const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
-
-      if (tMax <= tMin) {
-        errBox.textContent = 't max must be greater than t min.';
-        ctx.restore();
-        return;
-      }
-
-      for (let idx = 0; idx < 3; idx++) {
-        const rawX = document.getElementById(`px${idx}`).value;
-        const rawY = document.getElementById(`py${idx}`).value;
-        if (!rawX.trim() || !rawY.trim()) continue;
-
-        let fnX, fnY;
-        try {
-          fnX = compileGraphExpression(rawX, 't');
-          fnY = compileGraphExpression(rawY, 't');
-        } catch (e) {
-          errBox.textContent = e.message;
-          continue;
-        }
-
-        ctx.strokeStyle = EQ_COLORS[idx];
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-
-        let penDown = false;
-        let prevPx = null;
-        let prevPy = null;
-        const span = tMax - tMin;
-        const samples = Math.min(Math.max(Math.ceil(span * 240), 720), 6000);
-
-        for (let s = 0; s <= samples; s++) {
-          const t = tMin + (s / samples) * span;
-          let x, y;
-          try { x = fnX(t); y = fnY(t); } catch { penDown = false; continue; }
-
-          if (typeof x !== 'number' || !isFinite(x) || isNaN(x) ||
-              typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
-            penDown = false;
-            continue;
-          }
-
-          const px = toPxX(x);
-          const py = toPxY(y);
-
-          if (penDown && prevPx !== null && Math.hypot(px - prevPx, py - prevPy) > Math.max(w, h) * 0.6) {
-            penDown = false;
-          }
-
-          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
-          else { ctx.lineTo(px, py); }
-          prevPx = px;
-          prevPy = py;
-        }
-        ctx.stroke();
-      }
-    } else {
-      for (let idx = 0; idx < 4; idx++) {
-        const raw = document.getElementById(`eq${idx}`).value;
-        if (!raw.trim()) continue;
-
-        let fn;
-        try {
-          fn = compileGraphExpression(raw, 'x');
-        } catch (e) {
-          errBox.textContent = e.message;
-          continue;
-        }
-
-        ctx.strokeStyle = EQ_COLORS[idx];
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-
-        let penDown = false;
-        let prevPy = null;
-        const samples = Math.max(w * 2, 600);
-
-        for (let s = 0; s <= samples; s++) {
-          const x = view.xMin + (s / samples) * (view.xMax - view.xMin);
-          let y;
-          try { y = fn(x); } catch { penDown = false; continue; }
-
-          if (typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
-            penDown = false;
-            continue;
-          }
-
-          const px = toPxX(x);
-          const py = toPxY(y);
-
-          if (penDown && prevPy !== null && Math.abs(py - prevPy) > h * 0.8) {
-            penDown = false;
-          }
-
-          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
-          else { ctx.lineTo(px, py); }
-          prevPy = py;
-        }
-        ctx.stroke();
-      }
-    }
-
-    if (specialPoints.length) {
-      ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      specialPoints.forEach(pt => {
-        const spx = toPxX(pt.x);
-        const spy = toPxY(pt.y);
-        if (spx < -20 || spx > w + 20 || spy < -20 || spy > h + 20) return;
-
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(spx, spy, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#090d16';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const textW = ctx.measureText(pt.label).width;
-        const boxX = Math.min(Math.max(spx + 8, 6), w - textW - 16);
-        const boxY = Math.max(spy - 24, 6);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.fillRect(boxX, boxY, textW + 10, 18);
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(boxX, boxY, textW + 10, 18);
-
-        ctx.fillStyle = '#fef08a';
-        ctx.fillText(pt.label, boxX + 5, boxY + 13);
-      });
-    }
-
-    if (traceEnabled && tracedPoint && isFinite(tracedPoint.x) && isFinite(tracedPoint.y)) {
-      const tpx = toPxX(tracedPoint.x);
-      const tpy = toPxY(tracedPoint.y);
-
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(tpx, 0);
-      ctx.lineTo(tpx, h);
-      ctx.moveTo(0, tpy);
-      ctx.lineTo(w, tpy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = tracedPoint.color || '#6ee7b7';
-      ctx.beginPath();
-      ctx.arc(tpx, tpy, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    ctx.restore();
-  }
-
-  function toggleTraceMode() {
-    traceEnabled = !traceEnabled;
-    const btn = document.getElementById('btnTraceToggle');
-    btn.textContent = traceEnabled ? 'Trace: ON' : 'Trace: OFF';
-    btn.classList.toggle('active', traceEnabled);
-    if (!traceEnabled) {
-      tracedPoint = null;
-      document.getElementById('tracePointReadout').textContent = 'Tracing disabled';
-    } else {
-      document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
-    }
-    drawGraph();
-  }
-
-  function onTraceCurveChange() {
-    tracedPoint = null;
-    document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
-    drawGraph();
-  }
-
-  function updateTraceAtCursor(mathX, mathY) {
-    if (!traceEnabled) return;
-    const idx = parseInt(document.getElementById('traceCurveSelect').value) || 0;
-    const color = EQ_COLORS[idx];
-    const readout = document.getElementById('tracePointReadout');
-
-    try {
-      if (graphCoordMode === 'rect') {
-        const raw = document.getElementById(`eq${idx}`).value;
-        const fn = compileGraphExpression(raw, 'x');
-        if (!fn) {
-          readout.textContent = `y${['₁','₂','₃','₄'][idx]} is empty`;
-          return;
-        }
-        const y = fn(mathX);
-        if (!isFinite(y)) return;
-        tracedPoint = { x: mathX, y, color };
-        const xStr = formatExactValue(mathX, false) || mathX.toFixed(3);
-        const yStr = formatExactValue(y, false) || y.toFixed(4);
-        readout.textContent = `y${['₁','₂','₃','₄'][idx]}:  x = ${xStr},  y = ${yStr} (≈ ${y.toFixed(4)})`;
-      } else if (graphCoordMode === 'polar') {
-        const raw = document.getElementById(`eq${idx}`).value;
-        const fn = compileGraphExpression(raw, 'theta');
-        if (!fn) {
-          readout.textContent = `r${['₁','₂','₃','₄'][idx]} is empty`;
-          return;
-        }
-        const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
-        const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
-        let bestTheta = tMin, bestDist = Infinity, bestR = 0, bestX = 0, bestY = 0;
-        const steps = 1200;
-        for (let s = 0; s <= steps; s++) {
-          const th = tMin + (s / steps) * (tMax - tMin);
-          const r = fn(th);
-          if (!isFinite(r)) continue;
-          const cx = r * Math.cos(th);
-          const cy = r * Math.sin(th);
-          const d = Math.hypot(cx - mathX, cy - mathY);
-          if (d < bestDist) {
-            bestDist = d;
-            bestTheta = th;
-            bestR = r;
-            bestX = cx;
-            bestY = cy;
-          }
-        }
-        tracedPoint = { x: bestX, y: bestY, color };
-        const thExact = formatExactValue(bestTheta, true) || `${bestTheta.toFixed(3)} rad`;
-        const rExact = formatExactValue(bestR, false) || bestR.toFixed(4);
-        readout.textContent = `r${['₁','₂','₃','₄'][idx]}:  θ = ${thExact},  r = ${rExact} (≈ ${bestR.toFixed(3)})`;
-      } else if (graphCoordMode === 'param') {
-        const rawX = document.getElementById(`px${idx}`).value;
-        const rawY = document.getElementById(`py${idx}`).value;
-        const fnX = compileGraphExpression(rawX, 't');
-        const fnY = compileGraphExpression(rawY, 't');
-        if (!fnX || !fnY) {
-          readout.textContent = `Curve ${idx + 1} is incomplete`;
-          return;
-        }
-        const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
-        const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
-        let bestT = tMin, bestDist = Infinity, bestX = 0, bestY = 0;
-        const steps = 1200;
-        for (let s = 0; s <= steps; s++) {
-          const t = tMin + (s / steps) * (tMax - tMin);
-          const cx = fnX(t);
-          const cy = fnY(t);
-          if (!isFinite(cx) || !isFinite(cy)) continue;
-          const d = Math.hypot(cx - mathX, cy - mathY);
-          if (d < bestDist) {
-            bestDist = d;
-            bestT = t;
-            bestX = cx;
-            bestY = cy;
-          }
-        }
-        tracedPoint = { x: bestX, y: bestY, color };
-        const tExact = formatExactValue(bestT, true) || bestT.toFixed(3);
-        readout.textContent = `Curve ${idx + 1}:  t = ${tExact},  x = ${bestX.toFixed(3)},  y = ${bestY.toFixed(3)}`;
-      }
-      drawGraph();
-    } catch {}
-  }
-
-  function toggleTableExactMode() {
-    tableExactMode = !tableExactMode;
-    document.getElementById('btnTableExactToggle').textContent = tableExactMode
-      ? 'Table: Exact (S⇔D)'
-      : 'Table: Decimal (S⇔D)';
-    buildValueTable();
-  }
-
-  function formatTableCell(val) {
-    if (typeof val !== 'number' || isNaN(val) || !isFinite(val)) return 'Undefined';
-    const clean = Math.abs(val) < 1e-11 ? 0 : Number(val.toFixed(4));
-    if (!tableExactMode) return `${clean}`;
-    const exact = formatExactValue(val, true);
-    return exact || `${clean}`;
-  }
-
-  function buildValueTable() {
-    const container = document.getElementById('valueTableContainer');
-    const start = evalBoundExpr(document.getElementById('tblStart').value, 0);
-    const step = evalBoundExpr(document.getElementById('tblStep').value, 1);
-    const count = Math.min(Math.max(parseInt(document.getElementById('tblCount').value) || 8, 2), 40);
-
-    if (step === 0) {
-      container.innerHTML = '<div style="padding: 0.75rem; color: #fca5a5;">Step cannot be zero.</div>';
-      return;
-    }
-
-    let html = '<table class="val-table"><thead><tr>';
-
-    if (graphCoordMode === 'rect') {
-      const fns = [0, 1, 2, 3].map(i => {
-        try { return compileGraphExpression(document.getElementById(`eq${i}`).value, 'x'); }
-        catch { return null; }
-      });
-
-      html += '<th>x</th>';
-      fns.forEach((fn, i) => {
-        if (fn) html += `<th style="color: ${EQ_COLORS[i]};">y${['₁','₂','₃','₄'][i]}</th>`;
-      });
-      html += '</tr></thead><tbody>';
-
-      for (let r = 0; r < count; r++) {
-        const x = start + r * step;
-        html += `<tr><td class="param-col">${formatTableCell(x)}</td>`;
-        fns.forEach(fn => {
-          if (fn) {
-            let y;
-            try { y = fn(x); } catch { y = NaN; }
-            html += `<td>${formatTableCell(y)}</td>`;
-          }
-        });
-        html += '</tr>';
-      }
-    } else if (graphCoordMode === 'polar') {
-      const fns = [0, 1, 2, 3].map(i => {
-        try { return compileGraphExpression(document.getElementById(`eq${i}`).value, 'theta'); }
-        catch { return null; }
-      });
-
-      html += '<th>θ (rad)</th>';
-      fns.forEach((fn, i) => {
-        if (fn) html += `<th style="color: ${EQ_COLORS[i]};">r${['₁','₂','₃','₄'][i]}</th>`;
-      });
-      html += '</tr></thead><tbody>';
-
-      for (let r = 0; r < count; r++) {
-        const th = start + r * step;
-        html += `<tr><td class="param-col">${formatTableCell(th)}</td>`;
-        fns.forEach(fn => {
-          if (fn) {
-            let radVal;
-            try { radVal = fn(th); } catch { radVal = NaN; }
-            html += `<td>${formatTableCell(radVal)}</td>`;
-          }
-        });
-        html += '</tr>';
-      }
-    } else if (graphCoordMode === 'param') {
-      const pairs = [0, 1, 2].map(i => {
-        try {
-          const fx = compileGraphExpression(document.getElementById(`px${i}`).value, 't');
-          const fy = compileGraphExpression(document.getElementById(`py${i}`).value, 't');
-          return (fx && fy) ? { fx, fy } : null;
-        } catch {
-          return null;
-        }
-      });
-
-      html += '<th>t</th>';
-      pairs.forEach((p, i) => {
-        if (p) {
-          html += `<th style="color: ${EQ_COLORS[i]};">x${['₁','₂','₃'][i]}(t)</th>`;
-          html += `<th style="color: ${EQ_COLORS[i]};">y${['₁','₂','₃'][i]}(t)</th>`;
-        }
-      });
-      html += '</tr></thead><tbody>';
-
-      for (let r = 0; r < count; r++) {
-        const t = start + r * step;
-        html += `<tr><td class="param-col">${formatTableCell(t)}</td>`;
-        pairs.forEach(p => {
-          if (p) {
-            let xv, yv;
-            try { xv = p.fx(t); yv = p.fy(t); } catch { xv = NaN; yv = NaN; }
-            html += `<td>${formatTableCell(xv)}</td><td>${formatTableCell(yv)}</td>`;
-          }
-        });
-        html += '</tr>';
-      }
-    }
-
-    html += '</tbody></table>';
-    container.innerHTML = html;
-  }
-
-  function zoomGraph(factor) {
-    const cx = (view.xMin + view.xMax) / 2;
-    const cy = (view.yMin + view.yMax) / 2;
-    const halfW = ((view.xMax - view.xMin) / 2) * factor;
-    const halfH = ((view.yMax - view.yMin) / 2) * factor;
-    view = { xMin: cx - halfW, xMax: cx + halfW, yMin: cy - halfH, yMax: cy + halfH };
-    drawGraph();
-  }
-
-  function resetViewport() {
-    if (graphCoordMode === 'polar' || graphCoordMode === 'param') {
-      view = { xMin: -6, xMax: 6, yMin: -6, yMax: 6 };
-    } else {
-      view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
-    }
-    drawGraph();
-  }
-
-  function clearEquations() {
-    if (graphCoordMode === 'param') {
-      for (let i = 0; i < 3; i++) {
-        document.getElementById(`px${i}`).value = '';
-        document.getElementById(`py${i}`).value = '';
-      }
-    } else {
-      for (let i = 0; i < 4; i++) document.getElementById(`eq${i}`).value = '';
-    }
-    tracedPoint = null;
-    onGraphInputChange();
-  }
-
-  const gCanvas = document.getElementById('graphCanvas');
-  gCanvas.addEventListener('pointerdown', e => {
-    isDragging = true;
-    dragStart = { x: e.clientX, y: e.clientY };
-    pointerDownPos = { x: e.clientX, y: e.clientY };
-    gCanvas.setPointerCapture(e.pointerId);
-  });
-
-  gCanvas.addEventListener('pointermove', e => {
-    const rect = gCanvas.getBoundingClientRect();
-    const mathX = view.xMin + ((e.clientX - rect.left) / rect.width) * (view.xMax - view.xMin);
-    const mathY = view.yMax - ((e.clientY - rect.top) / rect.height) * (view.yMax - view.yMin);
-
-    if (graphCoordMode === 'polar') {
-      const r = Math.hypot(mathX, mathY);
-      let theta = Math.atan2(mathY, mathX);
-      if (theta < 0) theta += 2 * Math.PI;
-      document.getElementById('coordReadout').textContent =
-        `r: ${r.toFixed(2)}, θ: ${theta.toFixed(2)} rad (${(theta * 180 / Math.PI).toFixed(0)}°)`;
-    } else {
-      document.getElementById('coordReadout').textContent = `x: ${mathX.toFixed(2)}, y: ${mathY.toFixed(2)}`;
-    }
-
-    if (isDragging) {
-      const dx = ((e.clientX - dragStart.x) / rect.width) * (view.xMax - view.xMin);
-      const dy = ((e.clientY - dragStart.y) / rect.height) * (view.yMax - view.yMin);
-      view.xMin -= dx;
-      view.xMax -= dx;
-      view.yMin += dy;
-      view.yMax += dy;
-      dragStart = { x: e.clientX, y: e.clientY };
-      drawGraph();
-    } else if (traceEnabled) {
-      updateTraceAtCursor(mathX, mathY);
-    }
-  });
-
-  gCanvas.addEventListener('pointerup', e => {
-    const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-    isDragging = false;
-    if (moved < 5 && traceEnabled) {
-      const rect = gCanvas.getBoundingClientRect();
-      const mathX = view.xMin + ((e.clientX - rect.left) / rect.width) * (view.xMax - view.xMin);
-      const mathY = view.yMax - ((e.clientY - rect.top) / rect.height) * (view.yMax - view.yMin);
-      updateTraceAtCursor(mathX, mathY);
-    }
-  });
-
-  gCanvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    zoomGraph(e.deltaY > 0 ? 1.15 : 0.87);
-  }, { passive: false });
-
+<!-- ... existing code ... -->
   // --- 3D GRAPHING ENGINE (EXPLICIT z=f(x,y) & IMPLICIT F(x,y,z)=0 MARCHING TETRAHEDRA) ---
   let surface3dMode = 'explicit';
   let wireframe3d = true;
   let spin3dEnabled = false;
   let spin3dAnimId = null;
   let mesh3dTriangles = [];
+  let active3dInput = document.getElementById('eq3dZ0');
+
+  function setActive3dInput(el, labelText) {
+    if (!el) return;
+    document.querySelectorAll('#graph3dView .graph-active-input').forEach(inp => {
+      inp.classList.remove('graph-active-input');
+    });
+    active3dInput = el;
+    el.classList.add('graph-active-input');
+    const badge = document.getElementById('active3dFieldLabel');
+    if (badge && labelText) {
+      badge.textContent = labelText;
+    }
+  }
+
+  function graph3dPadInsert(token) {
+    const fallback = surface3dMode === 'implicit'
+      ? document.getElementById('eq3dImp')
+      : document.getElementById('eq3dZ0');
+    const inp = active3dInput || fallback;
+    if (!inp) return;
+    if (!inp.classList.contains('graph-active-input')) {
+      setActive3dInput(inp, document.getElementById('active3dFieldLabel')?.textContent || 'z₁');
+    }
+
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+    const cursor = start + token.length;
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(cursor, cursor);
+    rebuildAndDraw3D();
+  }
+
+  function graph3dPadBackspace() {
+    const inp = active3dInput || document.getElementById('eq3dZ0');
+    if (!inp) return;
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    if (start !== end) {
+      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+      inp.setSelectionRange(start, start);
+    } else if (start > 0) {
+      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+      inp.setSelectionRange(start - 1, start - 1);
+    }
+    inp.focus({ preventScroll: true });
+    rebuildAndDraw3D();
+  }
+
+  function graph3dPadClearField() {
+    const inp = active3dInput || document.getElementById('eq3dZ0');
+    if (!inp) return;
+    inp.value = '';
+    inp.focus({ preventScroll: true });
+    rebuildAndDraw3D();
+  }
 
   let cam3d = {
     yaw: 0.72,
@@ -3394,964 +650,21 @@
     document.getElementById('btn3dImplicit').classList.toggle('active', mode === 'implicit');
     document.getElementById('explicit3dContainer').style.display = mode === 'explicit' ? 'block' : 'none';
     document.getElementById('implicit3dContainer').style.display = mode === 'implicit' ? 'block' : 'none';
-    rebuildAndDraw3D();
-  }
 
-  function apply3dPreset(mode, expr) {
-    if (!expr) return;
-    if (mode === 'explicit') {
-      document.getElementById('eq3dZ0').value = expr;
-      document.getElementById('eq3dZ1').value = '';
+    if (mode === 'implicit') {
+      setActive3dInput(document.getElementById('eq3dImp'), 'F(x,y,z)');
     } else {
-      document.getElementById('eq3dImp').value = expr;
+      setActive3dInput(document.getElementById('eq3dZ0'), 'z₁');
     }
     rebuildAndDraw3D();
   }
-
-  function toggle3dWireframe() {
-    wireframe3d = !wireframe3d;
-    const btn = document.getElementById('btn3dWireframe');
-    btn.textContent = wireframe3d ? 'Wireframe: ON' : 'Wireframe: OFF';
-    btn.classList.toggle('active', wireframe3d);
-    draw3DScene();
-  }
-
-  function toggle3dSpin() {
-    spin3dEnabled = !spin3dEnabled;
-    const btn = document.getElementById('btn3dSpin');
-    btn.textContent = spin3dEnabled ? 'Auto-Spin: ON' : 'Auto-Spin: OFF';
-    btn.classList.toggle('active', spin3dEnabled);
-    if (spin3dEnabled) {
-      start3dSpinLoop();
-    } else if (spin3dAnimId) {
-      cancelAnimationFrame(spin3dAnimId);
-      spin3dAnimId = null;
-    }
-  }
-
-  function start3dSpinLoop() {
-    if (spin3dAnimId) cancelAnimationFrame(spin3dAnimId);
-    const step = () => {
-      if (!spin3dEnabled || document.getElementById('graph3dView').style.display !== 'grid') return;
-      cam3d.yaw += 0.008;
-      draw3DScene();
-      spin3dAnimId = requestAnimationFrame(step);
-    };
-    spin3dAnimId = requestAnimationFrame(step);
-  }
-
-  function zoom3d(factor) {
-    cam3d.zoom = Math.min(Math.max(cam3d.zoom * factor, 0.3), 4.0);
-    draw3DScene();
-  }
-
-  function reset3dCamera() {
-    cam3d = { yaw: 0.72, pitch: 0.44, zoom: 1.0 };
-    draw3DScene();
-  }
-
-  function set3dTopView() {
-    cam3d.yaw = 0;
-    cam3d.pitch = 1.565;
-    draw3DScene();
-  }
-
-  function compile3dExpression(raw, allowZ = false) {
-    let expr = raw.trim().toLowerCase();
-    if (!expr) return null;
-
-    if (!allowZ) {
-      expr = expr.replace(/^z\s*(\(x\s*,\s*y\))?\s*=\s*/, '');
-    } else if (expr.includes('=')) {
-      const parts = expr.split('=');
-      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
-        throw new Error(`Invalid equation "${raw}"`);
-      }
-      expr = `(${parts[0].trim()}) - (${parts[1].trim()})`;
-    }
-
-    const vars = allowZ ? 'x|y|z' : 'x|y';
-    expr = expr
-      .replace(new RegExp(`(\\d)(${vars}|\\(|sin|cos|tan|sqrt|abs|ln|log|exp|pi|e\\b)`, 'g'), '$1*$2')
-      .replace(new RegExp(`(\\))(${vars}|\\d|\\()`, 'g'), '$1*$2')
-      .replace(new RegExp(`\\b(${vars}|pi)\\s*\\(`, 'g'), '$1*(');
-
-    expr = expr
-      .replace(/\^/g, '**')
-      .replace(/\bsin\b/g, 'Math.sin')
-      .replace(/\bcos\b/g, 'Math.cos')
-      .replace(/\btan\b/g, 'Math.tan')
-      .replace(/\bsqrt\b/g, 'Math.sqrt')
-      .replace(/\babs\b/g, 'Math.abs')
-      .replace(/\bln\b/g, 'Math.log')
-      .replace(/\blog\b/g, 'Math.log10')
-      .replace(/\bexp\b/g, 'Math.exp')
-      .replace(/\bpi\b/g, 'Math.PI')
-      .replace(/\be\b/g, 'Math.E');
-
-    const sanitized = expr
-      .replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log|exp|PI|E)/g, '')
-      .replace(new RegExp(`\\b(${vars})\\b`, 'g'), '');
-
-    if (/[^0-9+\-*/().,\s]/.test(sanitized)) {
-      throw new Error(`Invalid syntax in "${raw}"`);
-    }
-
-    const fn = allowZ
-      ? new Function('x', 'y', 'z', `return ${expr};`)
-      : new Function('x', 'y', `return ${expr};`);
-    allowZ ? fn(1, 1, 1) : fn(1, 1);
-    return fn;
-  }
-
-  function get3dDomainBounds() {
-    let xMin = parseFloat(document.getElementById('xMin3d').value);
-    let xMax = parseFloat(document.getElementById('xMax3d').value);
-    let yMin = parseFloat(document.getElementById('yMin3d').value);
-    let yMax = parseFloat(document.getElementById('yMax3d').value);
-    let zMin = parseFloat(document.getElementById('zMin3d').value);
-    let zMax = parseFloat(document.getElementById('zMax3d').value);
-
-    if (!isFinite(xMin) || !isFinite(xMax) || xMax <= xMin) { xMin = -5; xMax = 5; }
-    if (!isFinite(yMin) || !isFinite(yMax) || yMax <= yMin) { yMin = -5; yMax = 5; }
-    if (!isFinite(zMin) || !isFinite(zMax) || zMax <= zMin) { zMin = -5; zMax = 5; }
-    return { xMin, xMax, yMin, yMax, zMin, zMax };
-  }
-
-  function computeTriangleNormal(p0, p1, p2) {
-    const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
-    const vx = p2.x - p0.x, vy = p2.y - p0.y, vz = p2.z - p0.z;
-    let nx = uy * vz - uz * vy;
-    let ny = uz * vx - ux * vz;
-    let nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    return { x: nx / len, y: ny / len, z: nz / len };
-  }
-
-  function buildExplicitTriangles(fn, bounds, steps, paletteIndex) {
-    const tris = [];
-    const { xMin, xMax, yMin, yMax, zMin, zMax } = bounds;
-    const dx = (xMax - xMin) / steps;
-    const dy = (yMax - yMin) / steps;
-
-    const grid = Array.from({ length: steps + 1 }, (_, i) => {
-      const x = xMin + i * dx;
-      return Array.from({ length: steps + 1 }, (_, j) => {
-        const y = yMin + j * dy;
-        let z;
-        try { z = fn(x, y); } catch { z = NaN; }
-        if (typeof z !== 'number' || !isFinite(z) || isNaN(z) || z < zMin - 2 * (zMax - zMin) || z > zMax + 2 * (zMax - zMin)) {
-          return null;
-        }
-        return { x, y, z };
-      });
-    });
-
-    for (let i = 0; i < steps; i++) {
-      for (let j = 0; j < steps; j++) {
-        const p00 = grid[i][j];
-        const p10 = grid[i + 1][j];
-        const p11 = grid[i + 1][j + 1];
-        const p01 = grid[i][j + 1];
-        if (!p00 || !p10 || !p11 || !p01) continue;
-
-        const maxJump = (zMax - zMin) * 0.9;
-        if (
-          Math.abs(p00.z - p10.z) > maxJump ||
-          Math.abs(p10.z - p11.z) > maxJump ||
-          Math.abs(p11.z - p01.z) > maxJump ||
-          Math.abs(p01.z - p00.z) > maxJump
-        ) continue;
-
-        const pairs = [
-          [p00, p10, p11],
-          [p00, p11, p01]
-        ];
-
-        for (const [a, b, c] of pairs) {
-          const avgZ = (a.z + b.z + c.z) / 3;
-          const t = Math.min(1, Math.max(0, (avgZ - zMin) / (zMax - zMin)));
-          const normal = computeTriangleNormal(a, b, c);
-          tris.push({ a, b, c, normal, t, palette: paletteIndex });
-        }
-      }
-    }
-    return tris;
-  }
-
-  // Marching Tetrahedra for Implicit F(x, y, z) = 0
-  const CUBE_TETRAHEDRA = [
-    [0, 5, 1, 6],
-    [0, 1, 2, 6],
-    [0, 2, 3, 6],
-    [0, 3, 7, 6],
-    [0, 7, 4, 6],
-    [0, 4, 5, 6]
-  ];
-
-  const CUBE_CORNER_OFFSETS = [
-    [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
-    [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]
-  ];
-
-  function interpIsoVertex(p1, p2, v1, v2) {
-    if (Math.abs(v1) < 1e-10) return { x: p1.x, y: p1.y, z: p1.z };
-    if (Math.abs(v2) < 1e-10) return { x: p2.x, y: p2.y, z: p2.z };
-    if (Math.abs(v1 - v2) < 1e-12) return { x: p1.x, y: p1.y, z: p1.z };
-    const mu = -v1 / (v2 - v1);
-    return {
-      x: p1.x + mu * (p2.x - p1.x),
-      y: p1.y + mu * (p2.y - p1.y),
-      z: p1.z + mu * (p2.z - p1.z)
-    };
-  }
-
-  function buildImplicitTriangles(fn, bounds, steps) {
-    const tris = [];
-    const { xMin, xMax, yMin, yMax, zMin, zMax } = bounds;
-    const dx = (xMax - xMin) / steps;
-    const dy = (yMax - yMin) / steps;
-    const dz = (zMax - zMin) / steps;
-
-    const n = steps + 1;
-    const field = new Float64Array(n * n * n);
-    const idx3 = (i, j, k) => (i * n + j) * n + k;
-
-    for (let i = 0; i < n; i++) {
-      const x = xMin + i * dx;
-      for (let j = 0; j < n; j++) {
-        const y = yMin + j * dy;
-        for (let k = 0; k < n; k++) {
-          const z = zMin + k * dz;
-          let v;
-          try { v = fn(x, y, z); } catch { v = NaN; }
-          field[idx3(i, j, k)] = (typeof v === 'number' && isFinite(v)) ? v : NaN;
-        }
-      }
-    }
-
-    const corners = Array.from({ length: 8 }, () => ({ x: 0, y: 0, z: 0, v: 0 }));
-
-    for (let i = 0; i < steps; i++) {
-      const x0 = xMin + i * dx;
-      for (let j = 0; j < steps; j++) {
-        const y0 = yMin + j * dy;
-        for (let k = 0; k < steps; k++) {
-          const z0 = zMin + k * dz;
-          let hasNaN = false;
-
-          for (let c = 0; c < 8; c++) {
-            const [ox, oy, oz] = CUBE_CORNER_OFFSETS[c];
-            const val = field[idx3(i + ox, j + oy, k + oz)];
-            if (isNaN(val)) { hasNaN = true; break; }
-            corners[c].x = x0 + ox * dx;
-            corners[c].y = y0 + oy * dy;
-            corners[c].z = z0 + oz * dz;
-            corners[c].v = val;
-          }
-          if (hasNaN) continue;
-
-          for (let tIdx = 0; tIdx < 6; tIdx++) {
-            const tetIndices = CUBE_TETRAHEDRA[tIdx];
-            const inside = [];
-            const outside = [];
-
-            for (let m = 0; m < 4; m++) {
-              const p = corners[tetIndices[m]];
-              if (p.v < 0) inside.push(p);
-              else outside.push(p);
-            }
-
-            if (inside.length === 0 || inside.length === 4) continue;
-
-            if (inside.length === 1) {
-              const p0 = inside[0];
-              const a = interpIsoVertex(p0, outside[0], p0.v, outside[0].v);
-              const b = interpIsoVertex(p0, outside[1], p0.v, outside[1].v);
-              const c = interpIsoVertex(p0, outside[2], p0.v, outside[2].v);
-              const avgZ = (a.z + b.z + c.z) / 3;
-              const t = Math.min(1, Math.max(0, (avgZ - zMin) / (zMax - zMin)));
-              tris.push({ a, b, c, normal: computeTriangleNormal(a, b, c), t, palette: 2 });
-            } else if (inside.length === 3) {
-              const p0 = outside[0];
-              const a = interpIsoVertex(p0, inside[0], p0.v, inside[0].v);
-              const b = interpIsoVertex(p0, inside[1], p0.v, inside[1].v);
-              const c = interpIsoVertex(p0, inside[2], p0.v, inside[2].v);
-              const avgZ = (a.z + b.z + c.z) / 3;
-              const t = Math.min(1, Math.max(0, (avgZ - zMin) / (zMax - zMin)));
-              tris.push({ a, b, c, normal: computeTriangleNormal(a, b, c), t, palette: 2 });
-            } else if (inside.length === 2) {
-              const i0 = inside[0], i1 = inside[1];
-              const o0 = outside[0], o1 = outside[1];
-              const v00 = interpIsoVertex(i0, o0, i0.v, o0.v);
-              const v01 = interpIsoVertex(i0, o1, i0.v, o1.v);
-              const v10 = interpIsoVertex(i1, o0, i1.v, o0.v);
-              const v11 = interpIsoVertex(i1, o1, i1.v, o1.v);
-
-              const avgZ1 = (v00.z + v01.z + v11.z) / 3;
-              const t1 = Math.min(1, Math.max(0, (avgZ1 - zMin) / (zMax - zMin)));
-              tris.push({ a: v00, b: v01, c: v11, normal: computeTriangleNormal(v00, v01, v11), t: t1, palette: 2 });
-
-              const avgZ2 = (v00.z + v11.z + v10.z) / 3;
-              const t2 = Math.min(1, Math.max(0, (avgZ2 - zMin) / (zMax - zMin)));
-              tris.push({ a: v00, b: v11, c: v10, normal: computeTriangleNormal(v00, v11, v10), t: t2, palette: 2 });
-            }
-          }
-        }
-      }
-    }
-    return tris;
-  }
-
-  function rebuildAndDraw3D() {
-    const errBox = document.getElementById('graph3dError');
-    errBox.textContent = '';
-    mesh3dTriangles = [];
-
-    const bounds = get3dDomainBounds();
-    const resChoice = document.getElementById('res3dSelect').value;
-
-    try {
-      if (surface3dMode === 'explicit') {
-        const steps = resChoice === 'low' ? 20 : resChoice === 'high' ? 42 : 30;
-        const raw0 = document.getElementById('eq3dZ0').value;
-        const raw1 = document.getElementById('eq3dZ1').value;
-
-        const fn0 = compile3dExpression(raw0, false);
-        const fn1 = compile3dExpression(raw1, false);
-
-        if (fn0) mesh3dTriangles.push(...buildExplicitTriangles(fn0, bounds, steps, 0));
-        if (fn1) mesh3dTriangles.push(...buildExplicitTriangles(fn1, bounds, steps, 1));
-      } else {
-        const steps = resChoice === 'low' ? 14 : resChoice === 'high' ? 28 : 20;
-        const rawImp = document.getElementById('eq3dImp').value;
-        const fnImp = compile3dExpression(rawImp, true);
-        if (fnImp) {
-          mesh3dTriangles = buildImplicitTriangles(fnImp, bounds, steps);
-          if (!mesh3dTriangles.length) {
-            errBox.textContent = 'No surface found inside the current X/Y/Z bounds. Try expanding the domain.';
-          }
-        }
-      }
-    } catch (e) {
-      errBox.textContent = e.message;
-    }
-
-    draw3DScene();
-  }
-
-  function resize3dCanvas() {
-    const canvas = document.getElementById('graph3dCanvas');
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width === 0) return;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-  }
-
-  function project3dPoint(pt, bounds, w, h) {
-    const cx = (bounds.xMin + bounds.xMax) / 2;
-    const cy = (bounds.yMin + bounds.yMax) / 2;
-    const cz = (bounds.zMin + bounds.zMax) / 2;
-
-    const sx = (bounds.xMax - bounds.xMin) / 2 || 1;
-    const sy = (bounds.yMax - bounds.yMin) / 2 || 1;
-    const sz = (bounds.zMax - bounds.zMin) / 2 || 1;
-
-    const nx = (pt.x - cx) / sx;
-    const ny = (pt.y - cy) / sy;
-    const nz = (pt.z - cz) / sz;
-
-    const cosY = Math.cos(cam3d.yaw);
-    const sinY = Math.sin(cam3d.yaw);
-    const rx = nx * cosY - ny * sinY;
-    const ry = nx * sinY + ny * cosY;
-
-    const cosP = Math.cos(cam3d.pitch);
-    const sinP = Math.sin(cam3d.pitch);
-    const py3 = ry * cosP - nz * sinP;
-    const pz3 = ry * sinP + nz * cosP;
-
-    const fov = 3.2;
-    const depth = fov + py3;
-    const scale = (Math.min(w, h) * 0.43 * cam3d.zoom * fov) / Math.max(depth, 0.5);
-
-    return {
-      sx: w / 2 + rx * scale,
-      sy: h / 2 - pz3 * scale,
-      depth: py3
-    };
-  }
-
-  function getShadedTriangleColor(tri) {
-    const lx = 0.45, ly = -0.55, lz = 0.70;
-    const dot = Math.abs(tri.normal.x * lx + tri.normal.y * ly + tri.normal.z * lz);
-    const shade = 0.42 + 0.58 * dot;
-    const t = tri.t;
-
-    let r, g, b;
-    if (tri.palette === 0) {
-      r = Math.round((30 + 110 * t) * shade);
-      g = Math.round((130 + 95 * t) * shade);
-      b = Math.round((245 - 20 * t) * shade);
-    } else if (tri.palette === 1) {
-      r = Math.round((245) * shade);
-      g = Math.round((110 + 90 * t) * shade);
-      b = Math.round((70 + 110 * t) * shade);
-    } else {
-      r = Math.round((25 + 65 * t) * shade);
-      g = Math.round((185 + 50 * t) * shade);
-      b = Math.round((150 + 95 * t) * shade);
-    }
-    return `rgb(${r},${g},${b})`;
-  }
-
-  function draw3DScene() {
-    const canvas = document.getElementById('graph3dCanvas');
-    if (!canvas.width) resize3dCanvas();
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.width / dpr;
-    const h = canvas.height / dpr;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, w, h);
-
-    const bounds = get3dDomainBounds();
-    const { xMin, xMax, yMin, yMax, zMin, zMax } = bounds;
-
-    const boxCorners = [
-      { x: xMin, y: yMin, z: zMin }, { x: xMax, y: yMin, z: zMin },
-      { x: xMax, y: yMax, z: zMin }, { x: xMin, y: yMax, z: zMin },
-      { x: xMin, y: yMin, z: zMax }, { x: xMax, y: yMin, z: zMax },
-      { x: xMax, y: yMax, z: zMax }, { x: xMin, y: yMax, z: zMax }
-    ].map(p => project3dPoint(p, bounds, w, h));
-
-    const boxEdges = [
-      [0,1],[1,2],[2,3],[3,0],
-      [4,5],[5,6],[6,7],[7,4],
-      [0,4],[1,5],[2,6],[3,7]
-    ];
-
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 1;
-    boxEdges.forEach(([i, j]) => {
-      ctx.beginPath();
-      ctx.moveTo(boxCorners[i].sx, boxCorners[i].sy);
-      ctx.lineTo(boxCorners[j].sx, boxCorners[j].sy);
-      ctx.stroke();
-    });
-
-    const ox = Math.min(Math.max(0, xMin), xMax);
-    const oy = Math.min(Math.max(0, yMin), yMax);
-    const oz = Math.min(Math.max(0, zMin), zMax);
-
-    const axes = [
-      { p1: { x: xMin, y: oy, z: oz }, p2: { x: xMax, y: oy, z: oz }, color: '#f87171', label: `X (${xMax})` },
-      { p1: { x: ox, y: yMin, z: oz }, p2: { x: ox, y: yMax, z: oz }, color: '#4ade80', label: `Y (${yMax})` },
-      { p1: { x: ox, y: oy, z: zMin }, p2: { x: ox, y: oy, z: zMax }, color: '#60a5fa', label: `Z (${zMax})` }
-    ];
-
-    ctx.font = 'bold 12px system-ui, sans-serif';
-    axes.forEach(ax => {
-      const a = project3dPoint(ax.p1, bounds, w, h);
-      const b = project3dPoint(ax.p2, bounds, w, h);
-      ctx.strokeStyle = ax.color;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
-      ctx.lineTo(b.sx, b.sy);
-      ctx.stroke();
-
-      ctx.fillStyle = ax.color;
-      ctx.fillText(ax.label, b.sx + 5, b.sy + 4);
-    });
-
-    const projectedTris = mesh3dTriangles.map(tri => {
-      const pa = project3dPoint(tri.a, bounds, w, h);
-      const pb = project3dPoint(tri.b, bounds, w, h);
-      const pc = project3dPoint(tri.c, bounds, w, h);
-      return {
-        pa, pb, pc,
-        depth: (pa.depth + pb.depth + pc.depth) / 3,
-        color: getShadedTriangleColor(tri)
-      };
-    });
-
-    projectedTris.sort((u, v) => v.depth - u.depth);
-
-    ctx.lineWidth = 0.5;
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
-
-    for (let i = 0; i < projectedTris.length; i++) {
-      const t = projectedTris[i];
-      ctx.beginPath();
-      ctx.moveTo(t.pa.sx, t.pa.sy);
-      ctx.lineTo(t.pb.sx, t.pb.sy);
-      ctx.lineTo(t.pc.sx, t.pc.sy);
-      ctx.closePath();
-      ctx.fillStyle = t.color;
-      ctx.fill();
-      if (wireframe3d) ctx.stroke();
-    }
-
-    const yawDeg = Math.round(((cam3d.yaw * 180 / Math.PI) % 360 + 360) % 360);
-    const pitchDeg = Math.round(cam3d.pitch * 180 / Math.PI);
-    document.getElementById('readout3d').textContent =
-      `Yaw: ${yawDeg}°, Pitch: ${pitchDeg}° | Triangles: ${projectedTris.length}`;
-
-    ctx.restore();
-  }
-
-  const g3dCanvas = document.getElementById('graph3dCanvas');
-  g3dCanvas.addEventListener('pointerdown', e => {
-    isDragging3d = true;
-    dragStart3d = { x: e.clientX, y: e.clientY };
-    g3dCanvas.setPointerCapture(e.pointerId);
-  });
-
-  g3dCanvas.addEventListener('pointermove', e => {
-    if (!isDragging3d) return;
-    const dx = e.clientX - dragStart3d.x;
-    const dy = e.clientY - dragStart3d.y;
-    cam3d.yaw += dx * 0.01;
-    cam3d.pitch = Math.min(Math.max(cam3d.pitch + dy * 0.01, -1.56), 1.56);
-    dragStart3d = { x: e.clientX, y: e.clientY };
-    draw3DScene();
-  });
-
-  g3dCanvas.addEventListener('pointerup', () => {
-    isDragging3d = false;
-  });
-
-  g3dCanvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    zoom3d(e.deltaY > 0 ? 0.9 : 1.12);
-  }, { passive: false });
-
-  window.addEventListener('resize', () => {
-    if (document.getElementById('graphView').style.display === 'grid') {
-      resizeCanvas();
-      drawGraph();
-    }
-    if (document.getElementById('graph3dView').style.display === 'grid') {
-      resize3dCanvas();
-      draw3DScene();
-    }
-  });
-
-  // --- SCIENTIFIC CALCULATOR ENGINE (AUTO-FRESH LINE AFTER = & ANS RECALL) ---
-  let angleMode = 'DEG';
-  let exactMode = true;
-  let lastSciAns = 0;
-  let lastSciExact = '0';
-  let lastSciDecimal = '0';
-  let sciJustEvaluated = false;
-  let sciHistory = [];
-
-  function setAngleMode(mode) {
-    angleMode = mode;
-    document.getElementById('btnDeg').classList.toggle('active', mode === 'DEG');
-    document.getElementById('btnRad').classList.toggle('active', mode === 'RAD');
-  }
-
-  function toggleExactMode() {
-    exactMode = !exactMode;
-    const btn = document.getElementById('btnExactToggle');
-    btn.textContent = exactMode ? 'Mode: Exact (S⇔D)' : 'Mode: Decimal (S⇔D)';
-    updateSciDisplay();
-  }
-
-  function updateSciDisplay() {
-    const resEl = document.getElementById('sciResultDisplay');
-    const altEl = document.getElementById('sciAltDisplay');
-
-    if (lastSciExact && lastSciExact !== lastSciDecimal) {
-      if (exactMode) {
-        resEl.textContent = lastSciExact;
-        altEl.textContent = `≈ ${lastSciDecimal}`;
-      } else {
-        resEl.textContent = lastSciDecimal;
-        altEl.textContent = `Exact: ${lastSciExact}`;
-      }
-    } else {
-      resEl.textContent = lastSciDecimal;
-      altEl.textContent = '';
-    }
-  }
-
-  const CHAIN_OPERATORS = ['+', '-', '*', '/', '^', '^2'];
-
-  function sciInsert(token) {
-    const inp = document.getElementById('sciExprInput');
-
-    if (sciJustEvaluated) {
-      sciJustEvaluated = false;
-      if (CHAIN_OPERATORS.includes(token)) {
-        inp.value = `Ans${token}`;
-      } else {
-        inp.value = token;
-      }
-      const endPos = inp.value.length;
-      inp.focus();
-      inp.setSelectionRange(endPos, endPos);
-      return;
-    }
-
-    const start = inp.selectionStart ?? inp.value.length;
-    const end = inp.selectionEnd ?? inp.value.length;
-    inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
-    const cursor = start + token.length;
-    inp.focus();
-    inp.setSelectionRange(cursor, cursor);
-  }
-
-  function sciBackspace() {
-    const inp = document.getElementById('sciExprInput');
-    sciJustEvaluated = false;
-    const start = inp.selectionStart ?? inp.value.length;
-    const end = inp.selectionEnd ?? inp.value.length;
-    if (start !== end) {
-      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
-      inp.setSelectionRange(start, start);
-    } else if (start > 0) {
-      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
-      inp.setSelectionRange(start - 1, start - 1);
-    }
-    inp.focus();
-  }
-
-  function sciClear() {
-    document.getElementById('sciExprInput').value = '';
-    sciJustEvaluated = false;
-    lastSciExact = '0';
-    lastSciDecimal = '0';
-    document.getElementById('sciAltDisplay').textContent = '';
-    document.getElementById('sciResultDisplay').textContent = '0';
-    document.getElementById('sciResultDisplay').style.color = '#6ee7b7';
-    document.getElementById('sciExprInput').focus();
-  }
-
-  function sciEvaluate() {
-    const raw = document.getElementById('sciExprInput').value.trim();
-    const resEl = document.getElementById('sciResultDisplay');
-    const altEl = document.getElementById('sciAltDisplay');
-    if (!raw) return;
-
-    try {
-      let expr = raw
-        .replace(/×/g, '*')
-        .replace(/÷/g, '/')
-        .replace(/−/g, '-')
-        .replace(/π/g, 'pi')
-        .replace(/√\(/g, 'sqrt(')
-        .replace(/\bAns\b/gi, `(${lastSciAns})`);
-
-      expr = expr
-        .replace(/(\d)(pi|e\b|\(|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
-        .replace(/(\))(\d|\(|pi|e\b|asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log)/gi, '$1*$2')
-        .replace(/\b(pi)\s*\(/gi, '$1*(');
-
-      const trigHelpers = {
-        _sin: x => Math.sin(angleMode === 'DEG' ? (x * Math.PI) / 180 : x),
-        _cos: x => Math.cos(angleMode === 'DEG' ? (x * Math.PI) / 180 : x),
-        _tan: x => {
-          if (angleMode === 'DEG' && Math.abs((x % 180) - 90) < 1e-12) return NaN;
-          return Math.tan(angleMode === 'DEG' ? (x * Math.PI) / 180 : x);
-        },
-        _asin: x => {
-          const r = Math.asin(x);
-          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
-        },
-        _acos: x => {
-          const r = Math.acos(x);
-          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
-        },
-        _atan: x => {
-          const r = Math.atan(x);
-          return angleMode === 'DEG' ? (r * 180) / Math.PI : r;
-        }
-      };
-
-      expr = expr
-        .replace(/\^/g, '**')
-        .replace(/\basin\b/gi, '_asin')
-        .replace(/\bacos\b/gi, '_acos')
-        .replace(/\batan\b/gi, '_atan')
-        .replace(/\bsin\b/gi, '_sin')
-        .replace(/\bcos\b/gi, '_cos')
-        .replace(/\btan\b/gi, '_tan')
-        .replace(/\bsqrt\b/gi, 'Math.sqrt')
-        .replace(/\babs\b/gi, 'Math.abs')
-        .replace(/\bln\b/gi, 'Math.log')
-        .replace(/\blog\b/gi, 'Math.log10')
-        .replace(/\bpi\b/gi, 'Math.PI')
-        .replace(/\be\b/g, 'Math.E');
-
-      const sanitized = expr
-        .replace(/_(asin|acos|atan|sin|cos|tan)/g, '')
-        .replace(/Math\.(sqrt|abs|log10|log|PI|E)/g, '');
-
-      if (/[^0-9+\-*/().,\s]/.test(sanitized)) {
-        throw new Error('Syntax Error');
-      }
-
-      const fn = new Function('_sin', '_cos', '_tan', '_asin', '_acos', '_atan', `return ${expr};`);
-      const val = fn(
-        trigHelpers._sin,
-        trigHelpers._cos,
-        trigHelpers._tan,
-        trigHelpers._asin,
-        trigHelpers._acos,
-        trigHelpers._atan
-      );
-
-      if (typeof val !== 'number' || isNaN(val) || !isFinite(val)) {
-        throw new Error('Undefined');
-      }
-
-      const cleanVal = Math.abs(val) < 1e-12 ? 0 : Number(val.toPrecision(12));
-      const exactStr = formatExactValue(val, true);
-
-      lastSciAns = cleanVal;
-      lastSciDecimal = `${cleanVal}`;
-      lastSciExact = exactStr || `${cleanVal}`;
-      sciJustEvaluated = true;
-
-      document.getElementById('ansPreview').textContent = lastSciExact;
-      resEl.style.color = '#6ee7b7';
-      updateSciDisplay();
-
-      const histLabel = (exactStr && exactStr !== `${cleanVal}`) ? `${exactStr}  (≈ ${cleanVal})` : `${cleanVal}`;
-      sciHistory.unshift({ expr: raw, val: cleanVal, label: histLabel });
-      if (sciHistory.length > 25) sciHistory.pop();
-      renderSciHistory();
-    } catch (e) {
-      resEl.style.color = '#fca5a5';
-      altEl.textContent = '';
-      resEl.textContent = e.message === 'Undefined' ? 'Undefined' : 'Syntax Error';
-    }
-  }
-
-  function renderSciHistory() {
-    const container = document.getElementById('sciHistory');
-    if (!sciHistory.length) {
-      container.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Evaluated expressions appear here. Tap any entry to reuse its result.</div>';
-      return;
-    }
-    container.innerHTML = sciHistory.map(item => `
-      <div class="sci-hist-item" onclick="sciInsert('${item.val}')">
-        <div class="sci-hist-expr">${item.expr}</div>
-        <div class="sci-hist-val">= ${item.label}</div>
-      </div>
-    `).join('');
-  }
-
-  function clearSciHistory() {
-    sciHistory = [];
-    renderSciHistory();
-  }
-
-  const sciInputEl = document.getElementById('sciExprInput');
-  sciInputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      sciEvaluate();
-      return;
-    }
-
-    if (!sciJustEvaluated) return;
-
-    if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Tab'].includes(e.key)) {
-      sciJustEvaluated = false;
-      return;
-    }
-
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (e.key.length === 1) {
-      e.preventDefault();
-      sciJustEvaluated = false;
-      if (['+', '-', '*', '/', '^'].includes(e.key)) {
-        sciInputEl.value = `Ans${e.key}`;
-      } else {
-        sciInputEl.value = e.key;
-      }
-      const pos = sciInputEl.value.length;
-      sciInputEl.setSelectionRange(pos, pos);
-    }
-  });
-
-  sciInputEl.addEventListener('pointerdown', () => {
-    sciJustEvaluated = false;
-  });
-
-  // --- CUSTOM MODAL & LOCKDOWN ENGINE ---
-  function openPinModal() {
-    const p1 = document.getElementById('pinInput1');
-    const p2 = document.getElementById('pinInput2');
-    const err = document.getElementById('modalError');
-    p1.value = '';
-    p2.value = '';
-    err.textContent = '';
-
-    if (!isLocked) {
-      document.getElementById('modalTitle').textContent = 'Start Test Lockdown';
-      document.getElementById('modalDesc').textContent = 'Create a Proctor PIN for this test session (not stored in page source).';
-      p2.style.display = 'block';
-      document.getElementById('modalSubmitBtn').textContent = 'Lock & Start Test';
-    } else {
-      document.getElementById('modalTitle').textContent = 'Unlock Calculator';
-      document.getElementById('modalDesc').textContent = 'Enter the session Proctor PIN to end Test Lockdown.';
-      p2.style.display = 'none';
-      document.getElementById('modalSubmitBtn').textContent = 'Unlock';
-    }
-
-    document.getElementById('pinModal').style.display = 'flex';
-    p1.focus();
-  }
-
-  function closePinModal() {
-    document.getElementById('pinModal').style.display = 'none';
-  }
-
-  ['pinInput1', 'pinInput2'].forEach(id => {
-    document.getElementById(id).addEventListener('keydown', e => {
-      if (e.key === 'Enter') submitPinModal();
-    });
-  });
-
-  function submitPinModal() {
-    const p1 = document.getElementById('pinInput1').value.trim();
-    const p2 = document.getElementById('pinInput2').value.trim();
-    const err = document.getElementById('modalError');
-
-    if (!isLocked) {
-      if (!p1) {
-        err.textContent = 'Please enter a PIN.';
-        return;
-      }
-      if (p1 !== p2) {
-        err.textContent = 'PINs do not match. Try again.';
-        return;
-      }
-
-      sessionPin = p1;
-      isLocked = true;
-      violations = [];
-      closePinModal();
-      updateLockUI();
-      enterFullscreenNow();
-    } else {
-      if (p1 === sessionPin) {
-        isLocked = false;
-        sessionPin = null;
-        fullscreenActive = false;
-        closePinModal();
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
-        updateLockUI();
-
-        const report = violations.length
-          ? `Total Violations Logged: ${violations.length}\n\n${violations.join('\n')}`
-          : 'Total Violations Logged: 0\nClean session!';
-        document.getElementById('summaryText').textContent = report;
-        document.getElementById('summaryModal').style.display = 'flex';
-      } else {
-        err.textContent = 'Incorrect Proctor PIN.';
-      }
-    }
-  }
-
-  function enterFullscreenNow() {
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if (req) {
-      req.call(el).then(() => {
-        fullscreenActive = true;
-        document.getElementById('forceFullscreenBtn').style.display = 'none';
-      }).catch(() => {
-        fullscreenActive = false;
-        document.getElementById('forceFullscreenBtn').style.display = 'inline-block';
-      });
-    }
-  }
-
-  function updateLockUI() {
-    const badge = document.getElementById('modeBadge');
-    const btn = document.getElementById('lockdownToggleBtn');
-    const counter = document.getElementById('violationCounter');
-    const fsBtn = document.getElementById('forceFullscreenBtn');
-    const visLink = document.getElementById('visualizerLink');
-
-    if (isLocked) {
-      badge.textContent = "🔒 TEST LOCKDOWN ACTIVE";
-      badge.classList.add('locked');
-      btn.textContent = "Unlock (Proctor PIN)";
-      counter.textContent = `Violations: ${violations.length}`;
-      if (visLink) visLink.style.display = 'none';
-    } else {
-      badge.textContent = "Practice Mode";
-      badge.classList.remove('locked');
-      btn.textContent = "Start Test Lockdown";
-      counter.textContent = "";
-      fsBtn.style.display = 'none';
-      if (visLink) visLink.style.display = 'inline';
-      document.getElementById('violationOverlay').style.display = 'none';
-    }
-  }
-
-  function logViolation(reason) {
-    if (!isLocked) return;
-    const timestamp = new Date().toLocaleTimeString();
-    violations.push(`[${timestamp}] ${reason}`);
-    document.getElementById('violationCounter').textContent = `Violations: ${violations.length}`;
-    document.getElementById('overlayCount').textContent = violations.length;
-    document.getElementById('violationReason').textContent = reason;
-    document.getElementById('violationOverlay').style.display = 'flex';
-  }
-
-  function resumeTest() {
-    document.getElementById('violationOverlay').style.display = 'none';
-    enterFullscreenNow();
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isLocked) {
-      logViolation("Switched browser tab, switched apps, or minimized window.");
-    }
-  });
-
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && isLocked && fullscreenActive) {
-      logViolation("Exited fullscreen mode.");
-    }
-  });
-
-  document.addEventListener('contextmenu', e => {
-    if (isLocked) e.preventDefault();
-  });
-
-  document.addEventListener('keydown', e => {
-    if (!isLocked) return;
-    const blockedKeys = ['F12', 'F5', 'F11'];
-    if (
-      blockedKeys.includes(e.key) ||
-      (e.ctrlKey && ['c', 'v', 'x', 'u', 'i', 'j', 'r', 'p', 's'].includes(e.key.toLowerCase())) ||
-      (e.metaKey && ['c', 'v', 'x', 'r', 'p', 's'].includes(e.key.toLowerCase()))
-    ) {
-      e.preventDefault();
-    }
-  });
-
-  // Initialize default 3x3 grids & initial value table
+<!-- ... existing code ... -->
+  // Initialize default 3x3 grids, initial value table, and default active 2D/3D inputs
   buildGrid('A');
   buildGrid('B');
   buildValueTable();
+  setActive2dInput(document.getElementById('eq0'), 'y₁');
+  setActive3dInput(document.getElementById('eq3dZ0'), 'z₁');
 </script>
 </body>
 </html>
