@@ -560,6 +560,20 @@
       background: var(--accent);
       color: white;
     }
+    .ans-pill {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ans-pill:hover {
+      border-color: var(--accent);
+      color: white;
+    }
     #sciExprInput {
       width: 100%;
       background: transparent;
@@ -1004,7 +1018,9 @@
           <button id="btnExactToggle" class="sd-btn" onclick="toggleExactMode()" title="Switch between Exact (Radical / Fraction / Radian) and Decimal">
             Mode: Exact (S⇔D)
           </button>
-          <span>Ans = <strong id="ansPreview">0</strong></span>
+          <button type="button" class="ans-pill" onclick="sciInsert('Ans')" title="Insert previous result into a new calculation">
+            Ans = <strong id="ansPreview">0</strong>
+          </button>
         </div>
         <input type="text" id="sciExprInput" placeholder="e.g. sin(75), (1+sqrt(5))/2, asin(0.5)" autocomplete="off" />
         <div class="sci-result-row">
@@ -1060,7 +1076,7 @@
         <button class="num-btn" onclick="sciInsert('0')">0</button>
         <button class="num-btn" onclick="sciInsert('.')">.</button>
         <button class="fn-btn" onclick="sciInsert('pi')">π</button>
-        <button class="fn-btn" onclick="sciInsert('Ans')">Ans</button>
+        <button class="fn-btn" style="color: #93c5fd; font-weight: 700;" onclick="sciInsert('Ans')">Ans</button>
         <button style="background: var(--success); color: #052e16;" onclick="sciEvaluate()">=</button>
       </div>
     </div>
@@ -1475,7 +1491,6 @@
       return { values: [(tr + s) / 2, (tr - s) / 2] };
     }
 
-    // 3x3 Characteristic Polynomial: λ^3 - tr*λ^2 + c1*λ - det = 0
     const a11 = M[0][0], a12 = M[0][1], a13 = M[0][2];
     const a21 = M[1][0], a22 = M[1][1], a23 = M[1][2];
     const a31 = M[2][0], a32 = M[2][1], a33 = M[2][2];
@@ -1484,20 +1499,17 @@
     const c1 = (a11 * a22 - a12 * a21) + (a11 * a33 - a13 * a31) + (a22 * a33 - a23 * a32);
     const det = determinant(M);
 
-    // Depressed cubic: t^3 + p*t + q = 0 via λ = t + tr/3
     const p = c1 - (tr * tr) / 3;
     const q = (-2 * tr * tr * tr) / 27 + (tr * c1) / 3 - det;
     const D = (q * q) / 4 + (p * p * p) / 27;
 
     let rawRoots = [];
     if (D > 1e-9) {
-      // One real root, two complex conjugate roots
       const sqrtD = Math.sqrt(D);
       const u = Math.cbrt(-q / 2 + sqrtD);
       const v = Math.cbrt(-q / 2 - sqrtD);
       rawRoots = [u + v + tr / 3];
     } else if (Math.abs(D) <= 1e-9) {
-      // Repeated real roots
       if (Math.abs(q) <= 1e-12) {
         rawRoots = [tr / 3];
       } else {
@@ -1505,7 +1517,6 @@
         rawRoots = [2 * u + tr / 3, -u + tr / 3];
       }
     } else {
-      // Three distinct real roots (Casus irreducibilis trigonometric solution)
       const r = Math.sqrt(-p / 3);
       const cosPhi = Math.min(1, Math.max(-1, -q / (2 * r * r * r)));
       const phi = Math.acos(cosPhi);
@@ -1514,7 +1525,6 @@
       }
     }
 
-    // Polish roots with Newton-Raphson on f(λ) = λ^3 - tr*λ^2 + c1*λ - det
     const polished = rawRoots.map(lam => {
       let x = lam;
       for (let it = 0; it < 15; it++) {
@@ -1526,7 +1536,6 @@
       return Math.abs(x) < 1e-10 ? 0 : x;
     });
 
-    // Deduplicate close eigenvalues & sort descending
     polished.sort((a, b) => b - a);
     const unique = [];
     for (const val of polished) {
@@ -1567,7 +1576,6 @@
   }
 
   function cleanEigenvector(vec) {
-    // Normalize so the last non-zero entry is 1, then clear small denominators if rational
     let lastNonZero = 0;
     for (let i = vec.length - 1; i >= 0; i--) {
       if (Math.abs(vec[i]) > 1e-6) {
@@ -1586,7 +1594,6 @@
         lcmDen = (lcmDen * r.den) / gcd(lcmDen, r.den);
       });
       vec = rats.map(r => (r.num * lcmDen) / r.den);
-      // Divide out any common integer factor
       const nonZeros = vec.filter(v => Math.abs(v) > 1e-9).map(v => Math.abs(Math.round(v)));
       if (nonZeros.length) {
         const common = nonZeros.reduce((acc, v) => gcd(acc, v));
@@ -1614,7 +1621,6 @@
     }
 
     if (freeCols.length === 0) {
-      // Fallback for slight numerical drift on rank-(n-1) matrix: take cross-product or last column
       const fallback = Array(n).fill(0);
       fallback[n - 1] = 1;
       for (const p of pivotCols) {
@@ -1638,7 +1644,6 @@
     if (solved.complexNote) {
       return { label, complexNote: solved.complexNote, pairs: [] };
     }
-    const n = M.length;
     const pairs = solved.values.map(lambda => {
       const shifted = M.map((row, i) =>
         row.map((val, j) => (i === j ? val - lambda : val))
@@ -1833,7 +1838,7 @@
 
   // --- GRAPHING CALCULATOR ENGINE (CARTESIAN, POLAR & PARAMETRIC + ROOTS/INTERSECTIONS + TRACER & TABLE) ---
   const EQ_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
-  let graphCoordMode = 'rect'; // 'rect' | 'polar' | 'param'
+  let graphCoordMode = 'rect';
   let savedRectEqs = ['x^2 - 4', '2*x - 1', '', ''];
   let savedPolarEqs = ['3*cos(3*theta)', '2 + 2*sin(theta)', '', ''];
   let activeGraphInput = document.getElementById('eq0');
@@ -1845,7 +1850,7 @@
 
   let traceEnabled = true;
   let tracedPoint = null;
-  let specialPoints = []; // [{ x, y, label }]
+  let specialPoints = [];
   let tableExactMode = true;
 
   function onGraphInputChange() {
@@ -1861,7 +1866,6 @@
     drawGraph();
   }
 
-  // Numerical Bisection Root Solver for any g(x) = 0 on [view.xMin, view.xMax]
   function solveZerosInView(gFn) {
     const N = 2000;
     const dx = (view.xMax - view.xMin) / N;
@@ -2870,12 +2874,13 @@
     }
   });
 
-  // --- SCIENTIFIC CALCULATOR ENGINE ---
+  // --- SCIENTIFIC CALCULATOR ENGINE (AUTO-FRESH LINE AFTER = & ANS RECALL) ---
   let angleMode = 'DEG';
   let exactMode = true;
   let lastSciAns = 0;
   let lastSciExact = '0';
   let lastSciDecimal = '0';
+  let sciJustEvaluated = false;
   let sciHistory = [];
 
   function setAngleMode(mode) {
@@ -2909,8 +2914,26 @@
     }
   }
 
+  const CHAIN_OPERATORS = ['+', '-', '*', '/', '^', '^2'];
+
   function sciInsert(token) {
     const inp = document.getElementById('sciExprInput');
+
+    if (sciJustEvaluated) {
+      sciJustEvaluated = false;
+      if (CHAIN_OPERATORS.includes(token)) {
+        // Pressing an operator right after '=' chains onto the previous answer
+        inp.value = `Ans${token}`;
+      } else {
+        // Pressing a number, function, '(', or 'Ans' starts a clean new calculation line
+        inp.value = token;
+      }
+      const endPos = inp.value.length;
+      inp.focus();
+      inp.setSelectionRange(endPos, endPos);
+      return;
+    }
+
     const start = inp.selectionStart ?? inp.value.length;
     const end = inp.selectionEnd ?? inp.value.length;
     inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
@@ -2921,6 +2944,8 @@
 
   function sciBackspace() {
     const inp = document.getElementById('sciExprInput');
+    // Editing the expression cancels the auto-replace flag so the user can tweak it
+    sciJustEvaluated = false;
     const start = inp.selectionStart ?? inp.value.length;
     const end = inp.selectionEnd ?? inp.value.length;
     if (start !== end) {
@@ -2935,6 +2960,7 @@
 
   function sciClear() {
     document.getElementById('sciExprInput').value = '';
+    sciJustEvaluated = false;
     lastSciExact = '0';
     lastSciDecimal = '0';
     document.getElementById('sciAltDisplay').textContent = '';
@@ -3027,6 +3053,7 @@
       lastSciAns = cleanVal;
       lastSciDecimal = `${cleanVal}`;
       lastSciExact = exactStr || `${cleanVal}`;
+      sciJustEvaluated = true;
 
       document.getElementById('ansPreview').textContent = lastSciExact;
       resEl.style.color = '#6ee7b7';
@@ -3062,11 +3089,43 @@
     renderSciHistory();
   }
 
-  document.getElementById('sciExprInput').addEventListener('keydown', e => {
+  // Handle physical keyboard typing right after an evaluation
+  const sciInputEl = document.getElementById('sciExprInput');
+  sciInputEl.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       e.preventDefault();
       sciEvaluate();
+      return;
     }
+
+    if (!sciJustEvaluated) return;
+
+    // Navigation or Backspace/Delete lets the user edit the existing line
+    if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Tab'].includes(e.key)) {
+      sciJustEvaluated = false;
+      return;
+    }
+
+    // Ignore modifier shortcuts (Ctrl+C, etc.)
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // Printable character typed directly after Enter:
+    if (e.key.length === 1) {
+      e.preventDefault();
+      sciJustEvaluated = false;
+      if (['+', '-', '*', '/', '^'].includes(e.key)) {
+        sciInputEl.value = `Ans${e.key}`;
+      } else {
+        sciInputEl.value = e.key;
+      }
+      const pos = sciInputEl.value.length;
+      sciInputEl.setSelectionRange(pos, pos);
+    }
+  });
+
+  sciInputEl.addEventListener('pointerdown', () => {
+    // Clicking inside the expression field switches to edit mode
+    sciJustEvaluated = false;
   });
 
   // --- CUSTOM MODAL & LOCKDOWN ENGINE ---
