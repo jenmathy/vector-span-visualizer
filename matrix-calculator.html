@@ -86,7 +86,7 @@
     }
 
     main {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
       margin: 1.5rem auto;
       padding: 0 1rem;
@@ -100,8 +100,9 @@
 
     .graph-layout {
       display: none;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 345px 1fr;
       gap: 1.25rem;
+      align-items: start;
     }
 
     .sci-layout {
@@ -216,6 +217,11 @@
       background: #1d4ed8;
       color: white;
     }
+    .sd-btn.active {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
 
     .result-box {
       grid-column: 1 / -1;
@@ -247,7 +253,65 @@
       white-space: nowrap;
     }
 
+    /* Eigenvalue Cards */
+    .eigen-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .eigen-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      min-width: 210px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .eigen-lambda {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 0.45rem;
+    }
+    .eigen-vec-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .eigen-vec-box {
+      display: inline-flex;
+      flex-direction: column;
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #64748b;
+      border-radius: 4px;
+      padding: 0.15rem 0.55rem;
+      text-align: center;
+      background: rgba(30, 41, 59, 0.5);
+    }
+
     /* Graphing Calculator Styles */
+    .graph-mode-switch {
+      display: flex;
+      gap: 0.2rem;
+      background: var(--bg);
+      padding: 0.2rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .graph-mode-switch button {
+      padding: 0.25rem 0.52rem;
+      font-size: 0.78rem;
+      background: transparent;
+      color: var(--muted);
+    }
+    .graph-mode-switch button.active {
+      background: var(--accent);
+      color: white;
+    }
     .eq-row {
       display: flex;
       align-items: center;
@@ -266,10 +330,72 @@
       min-width: 38px;
       color: var(--muted);
     }
-    .eq-row input {
+    .eq-row input, .param-pair input {
       width: 100%;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+    }
+    .param-group {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+    .param-header {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .param-pair {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+    }
+    .param-pair:last-child {
+      margin-bottom: 0;
+    }
+    .param-pair span {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-width: 42px;
+    }
+    .param-pair input {
+      padding: 0.35rem 0.5rem;
+    }
+    .param-bounds {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding: 0.55rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .param-bounds label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .param-bounds input {
+      width: 100%;
+      padding: 0.3rem 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+    .graph-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
     }
     .graph-toolbar {
       display: flex;
@@ -277,11 +403,43 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .trace-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .trace-bar select {
+      padding: 0.25rem 0.45rem;
+      font-size: 0.85rem;
+    }
+    .special-pts-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.7rem;
+      background: var(--bg);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #fde047;
     }
     .coord-readout {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       color: #93c5fd;
       background: var(--bg);
       padding: 0.35rem 0.65rem;
@@ -290,7 +448,7 @@
     }
     #graphCanvas {
       width: 100%;
-      height: 460px;
+      height: 430px;
       background: #090d16;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -306,6 +464,63 @@
       color: var(--muted);
       margin-top: 0.75rem;
       line-height: 1.45;
+    }
+
+    /* Value Table Styles */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .table-controls label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .table-controls input {
+      width: 78px;
+      padding: 0.3rem 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+    .val-table-wrap {
+      max-height: 250px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .val-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+    }
+    .val-table th, .val-table td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .val-table th {
+      background: #0f172a;
+      color: #cbd5e1;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      text-align: center;
+    }
+    .val-table tr:hover td {
+      background: rgba(59, 130, 246, 0.12);
+    }
+    .val-table td.param-col {
+      background: rgba(15, 23, 42, 0.75);
+      color: #93c5fd;
+      font-weight: 600;
     }
 
     /* Scientific Calculator Styles */
@@ -474,7 +689,7 @@
     #violationOverlay h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
     #violationOverlay p { max-width: 500px; font-size: 1.05rem; margin-bottom: 1.25rem; }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .matrix-layout, .graph-layout, .sci-layout {
         grid-template-columns: 1fr;
       }
@@ -486,7 +701,7 @@
         padding: 0.85rem 1rem;
       }
       #graphCanvas {
-        height: 360px;
+        height: 350px;
       }
     }
   </style>
@@ -557,6 +772,7 @@
         <button onclick="calculate('invA')">Inverse(A)</button>
         <button onclick="calculate('rrefA')">RREF(A)</button>
         <button onclick="calculate('detA')">det(A)</button>
+        <button onclick="calculate('eigenA')">Eigen(A)</button>
       </div>
       <div class="btn-group">
         <span class="group-label">Matrix B:</span>
@@ -564,6 +780,7 @@
         <button onclick="calculate('invB')">Inverse(B)</button>
         <button onclick="calculate('rrefB')">RREF(B)</button>
         <button onclick="calculate('detB')">det(B)</button>
+        <button onclick="calculate('eigenB')">Eigen(B)</button>
       </div>
     </div>
 
@@ -590,56 +807,188 @@
   <div id="graphView" class="graph-layout">
     <!-- Equations Panel -->
     <div class="card">
-      <h2>Functions</h2>
-      <div class="eq-row">
-        <span class="eq-swatch" style="background: #3b82f6;"></span>
-        <span class="eq-label">y₁ =</span>
-        <input type="text" id="eq0" value="x^2 - 4" placeholder="e.g. 2*x + 1" oninput="drawGraph()" />
-      </div>
-      <div class="eq-row">
-        <span class="eq-swatch" style="background: #10b981;"></span>
-        <span class="eq-label">y₂ =</span>
-        <input type="text" id="eq1" value="2*x - 1" placeholder="e.g. sin(x)" oninput="drawGraph()" />
-      </div>
-      <div class="eq-row">
-        <span class="eq-swatch" style="background: #f59e0b;"></span>
-        <span class="eq-label">y₃ =</span>
-        <input type="text" id="eq2" value="" placeholder="e.g. sqrt(x)" oninput="drawGraph()" />
-      </div>
-      <div class="eq-row">
-        <span class="eq-swatch" style="background: #ec4899;"></span>
-        <span class="eq-label">y₄ =</span>
-        <input type="text" id="eq3" value="" placeholder="e.g. e^x" oninput="drawGraph()" />
+      <h2>
+        Functions
+        <div class="graph-mode-switch">
+          <button id="btnGraphRect" class="active" onclick="setGraphCoordMode('rect')">y = f(x)</button>
+          <button id="btnGraphPolar" onclick="setGraphCoordMode('polar')">r = f(θ)</button>
+          <button id="btnGraphParam" onclick="setGraphCoordMode('param')">x(t), y(t)</button>
+        </div>
+      </h2>
+
+      <!-- Parameter Bounds for Polar & Parametric -->
+      <div id="paramBoundsBox" class="param-bounds">
+        <label>
+          <span id="boundMinLabel">θ min (rad)</span>
+          <input type="text" id="paramMin" value="0" oninput="onGraphInputChange()" />
+        </label>
+        <label>
+          <span id="boundMaxLabel">θ max (rad)</span>
+          <input type="text" id="paramMax" value="2*pi" oninput="onGraphInputChange()" />
+        </label>
       </div>
 
-      <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
-        <button onclick="drawGraph()">Plot</button>
+      <!-- Standard 4-row inputs for Cartesian & Polar -->
+      <div id="standardEqContainer">
+        <div class="eq-row">
+          <span class="eq-swatch" style="background: #3b82f6;"></span>
+          <span id="eqLabel0" class="eq-label">y₁ =</span>
+          <input type="text" id="eq0" value="x^2 - 4" placeholder="e.g. 2*x + 1" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+        </div>
+        <div class="eq-row">
+          <span class="eq-swatch" style="background: #10b981;"></span>
+          <span id="eqLabel1" class="eq-label">y₂ =</span>
+          <input type="text" id="eq1" value="2*x - 1" placeholder="e.g. sin(x)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+        </div>
+        <div class="eq-row">
+          <span class="eq-swatch" style="background: #f59e0b;"></span>
+          <span id="eqLabel2" class="eq-label">y₃ =</span>
+          <input type="text" id="eq2" value="" placeholder="e.g. sqrt(x)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+        </div>
+        <div class="eq-row">
+          <span class="eq-swatch" style="background: #ec4899;"></span>
+          <span id="eqLabel3" class="eq-label">y₄ =</span>
+          <input type="text" id="eq3" value="" placeholder="e.g. e^x" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+        </div>
+      </div>
+
+      <!-- 3 paired inputs for Parametric x(t), y(t) -->
+      <div id="parametricEqContainer" style="display: none;">
+        <div class="param-group">
+          <div class="param-header">
+            <span class="eq-swatch" style="background: #3b82f6;"></span>
+            <span>Curve 1</span>
+          </div>
+          <div class="param-pair">
+            <span>x₁(t)=</span>
+            <input type="text" id="px0" value="3*cos(t)" placeholder="e.g. 3*cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+          <div class="param-pair">
+            <span>y₁(t)=</span>
+            <input type="text" id="py0" value="3*sin(t)" placeholder="e.g. 3*sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-header">
+            <span class="eq-swatch" style="background: #10b981;"></span>
+            <span>Curve 2</span>
+          </div>
+          <div class="param-pair">
+            <span>x₂(t)=</span>
+            <input type="text" id="px1" value="4*sin(2*t)" placeholder="e.g. t*cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+          <div class="param-pair">
+            <span>y₂(t)=</span>
+            <input type="text" id="py1" value="4*cos(3*t)" placeholder="e.g. t*sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-header">
+            <span class="eq-swatch" style="background: #f59e0b;"></span>
+            <span>Curve 3</span>
+          </div>
+          <div class="param-pair">
+            <span>x₃(t)=</span>
+            <input type="text" id="px2" value="" placeholder="e.g. t - sin(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+          <div class="param-pair">
+            <span>y₃(t)=</span>
+            <input type="text" id="py2" value="" placeholder="e.g. 1 - cos(t)" onfocus="activeGraphInput = this" oninput="onGraphInputChange()" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap;">
+        <button onclick="onGraphInputChange()">Plot</button>
+        <button id="insertVarBtn" class="secondary" style="display: none;" onclick="insertGraphVarSymbol()">Insert θ</button>
         <button class="secondary" onclick="clearEquations()">Clear All</button>
       </div>
 
       <div id="graphError" style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.5rem;"></div>
 
-      <div class="syntax-help">
+      <div id="graphSyntaxHelp" class="syntax-help">
         <strong>Supported syntax:</strong><br>
         <code>+ - * / ^</code> (e.g. <code>2x^2 - 3x + 1</code>)<br>
         <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code><br>
         <code>sqrt(x)</code>, <code>abs(x)</code>, <code>ln(x)</code>, <code>log(x)</code><br>
         Constants: <code>pi</code>, <code>e</code><br>
-        <em>Drag graph to pan • Scroll or use buttons to zoom</em>
+        <em>Drag graph to pan • Scroll to zoom • Click to trace</em>
       </div>
     </div>
 
-    <!-- Canvas Panel -->
-    <div class="card">
-      <div class="graph-toolbar">
-        <div style="display: flex; gap: 0.4rem;">
-          <button class="secondary" onclick="zoomGraph(0.75)">Zoom In (+)</button>
-          <button class="secondary" onclick="zoomGraph(1.33)">Zoom Out (−)</button>
-          <button class="secondary" onclick="resetViewport()">Reset View</button>
+    <!-- Canvas + Table Column -->
+    <div class="graph-right-col">
+      <div class="card">
+        <div class="graph-toolbar">
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoomGraph(0.75)">Zoom In (+)</button>
+            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="zoomGraph(1.33)">Zoom Out (−)</button>
+            <button class="secondary" style="padding: 0.45rem 0.7rem;" onclick="resetViewport()">Reset</button>
+            <button id="btnTraceToggle" class="sd-btn active" onclick="toggleTraceMode()" title="Snap cursor clicks onto the selected curve">
+              Trace: ON
+            </button>
+            <button id="btnFindRoots" class="sd-btn" onclick="findCartesianRoots()" title="Find x-intercepts of y1 in the visible window">
+              Roots (y₁)
+            </button>
+            <button id="btnFindIntersect" class="sd-btn" onclick="findCartesianIntersections()" title="Find intersection points of y1 and y2 in the visible window">
+              Intersect (y₁, y₂)
+            </button>
+          </div>
+          <div id="coordReadout" class="coord-readout">x: 0.00, y: 0.00</div>
         </div>
-        <div id="coordReadout" class="coord-readout">x: 0.00, y: 0.00</div>
+
+        <div class="trace-bar">
+          <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <span style="color: var(--muted); font-weight: 600;">Active Curve:</span>
+            <select id="traceCurveSelect" onchange="onTraceCurveChange()">
+              <option value="0">y₁</option>
+              <option value="1">y₂</option>
+              <option value="2">y₃</option>
+              <option value="3">y₄</option>
+            </select>
+          </div>
+          <div id="tracePointReadout" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #6ee7b7;">
+            Click or hover on canvas to trace curve
+          </div>
+        </div>
+
+        <canvas id="graphCanvas"></canvas>
+
+        <div id="specialPointsBar" class="special-pts-bar">
+          <span id="specialPointsText"></span>
+          <button class="secondary" style="padding: 0.25rem 0.55rem; font-size: 0.78rem;" onclick="clearSpecialPoints()">Clear Markers</button>
+        </div>
       </div>
-      <canvas id="graphCanvas"></canvas>
+
+      <!-- Table of Values Card -->
+      <div class="card">
+        <div class="result-header" style="margin-bottom: 0.65rem;">
+          <h2 style="margin: 0;">Table of Values</h2>
+          <button id="btnTableExactToggle" class="sd-btn" onclick="toggleTableExactMode()">
+            Table: Exact (S⇔D)
+          </button>
+        </div>
+
+        <div class="table-controls">
+          <label>
+            <span id="tblStartLabel">x Start:</span>
+            <input type="text" id="tblStart" value="-3" oninput="buildValueTable()" />
+          </label>
+          <label>
+            <span id="tblStepLabel">Step (Δx):</span>
+            <input type="text" id="tblStep" value="1" oninput="buildValueTable()" />
+          </label>
+          <label>
+            <span>Rows:</span>
+            <input type="number" id="tblCount" value="9" min="3" max="40" oninput="buildValueTable()" />
+          </label>
+          <button class="secondary" style="padding: 0.35rem 0.65rem; font-size: 0.85rem;" onclick="buildValueTable()">Refresh</button>
+        </div>
+
+        <div id="valueTableContainer" class="val-table-wrap"></div>
+      </div>
     </div>
   </div>
 
@@ -790,6 +1139,7 @@
       tabGraph.classList.add('active');
       resizeCanvas();
       drawGraph();
+      buildValueTable();
     } else if (mode === 'sci') {
       sciView.style.display = 'grid';
       tabSci.classList.add('active');
@@ -892,7 +1242,7 @@
       }
     }
 
-    // 4. Check Compound Quadratic Surds: (a ± b√d) / c  (e.g. (1 + √5)/2, 2 - √3)
+    // 4. Check Compound Quadratic Surds: (a ± b√d) / c
     for (const d of SQUAREFREE_RADICANDS) {
       const sqrtD = Math.sqrt(d);
       for (let c = 1; c <= 12; c++) {
@@ -916,7 +1266,7 @@
       }
     }
 
-    // 5. Check Two-Term Radicals: (√d1 ± √d2) / c  (e.g. (√6 + √2)/4, √2 + √3)
+    // 5. Check Two-Term Radicals: (√d1 ± √d2) / c
     for (let i = 0; i < SQUAREFREE_RADICANDS.length; i++) {
       for (let j = i + 1; j < SQUAREFREE_RADICANDS.length; j++) {
         const d1 = SQUAREFREE_RADICANDS[i];
@@ -949,7 +1299,8 @@
   let fullscreenActive = false;
   let violations = [];
   let lastResultMatrix = null;
-  let lastScalarResult = null; // { label: string, val: number }
+  let lastScalarResult = null;
+  let lastEigenResult = null;
   let matrixExactMode = true;
 
   ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
@@ -1025,6 +1376,8 @@
       renderMatrix(lastResultMatrix);
     } else if (lastScalarResult) {
       renderScalar(lastScalarResult.label, lastScalarResult.val);
+    } else if (lastEigenResult) {
+      renderEigen(lastEigenResult.label, lastEigenResult.pairs);
     }
   }
 
@@ -1088,6 +1441,7 @@
   function renderScalar(label, val) {
     lastResultMatrix = null;
     lastScalarResult = { label, val };
+    lastEigenResult = null;
     document.getElementById('storeActions').style.display = 'none';
     const formatted = formatMatrixEntry(val);
     const dec = Math.abs(val) < 1e-10 ? 0 : Number(val.toFixed(6));
@@ -1095,6 +1449,249 @@
       ? ` <span style="color: var(--muted); font-size: 0.9rem;">(≈ ${dec})</span>`
       : '';
     document.getElementById('output').innerHTML = `<strong>${label} =</strong> ${formatted}${subNote}`;
+  }
+
+  // --- EIGENVALUES & EIGENVECTORS (2x2 & 3x3) ---
+  function solveRealEigenvalues(M) {
+    const n = M.length;
+    if (n !== M[0].length) throw "Eigenvalues require a square matrix.";
+    if (n !== 2 && n !== 3) throw "Eigenvalues & Eigenvectors are supported for 2×2 and 3×3 matrices.";
+
+    if (n === 2) {
+      const tr = M[0][0] + M[1][1];
+      const det = M[0][0] * M[1][1] - M[0][1] * M[1][0];
+      const disc = tr * tr - 4 * det;
+      if (disc < -1e-9) {
+        const realPart = tr / 2;
+        const imagPart = Math.sqrt(-disc) / 2;
+        return {
+          complexNote: `Complex eigenvalues: ${formatMatrixEntry(realPart)} ± ${formatMatrixEntry(imagPart)}i (no real eigenvectors)`
+        };
+      }
+      if (Math.abs(disc) <= 1e-9) {
+        return { values: [tr / 2] };
+      }
+      const s = Math.sqrt(disc);
+      return { values: [(tr + s) / 2, (tr - s) / 2] };
+    }
+
+    // 3x3 Characteristic Polynomial: λ^3 - tr*λ^2 + c1*λ - det = 0
+    const a11 = M[0][0], a12 = M[0][1], a13 = M[0][2];
+    const a21 = M[1][0], a22 = M[1][1], a23 = M[1][2];
+    const a31 = M[2][0], a32 = M[2][1], a33 = M[2][2];
+
+    const tr = a11 + a22 + a33;
+    const c1 = (a11 * a22 - a12 * a21) + (a11 * a33 - a13 * a31) + (a22 * a33 - a23 * a32);
+    const det = determinant(M);
+
+    // Depressed cubic: t^3 + p*t + q = 0 via λ = t + tr/3
+    const p = c1 - (tr * tr) / 3;
+    const q = (-2 * tr * tr * tr) / 27 + (tr * c1) / 3 - det;
+    const D = (q * q) / 4 + (p * p * p) / 27;
+
+    let rawRoots = [];
+    if (D > 1e-9) {
+      // One real root, two complex conjugate roots
+      const sqrtD = Math.sqrt(D);
+      const u = Math.cbrt(-q / 2 + sqrtD);
+      const v = Math.cbrt(-q / 2 - sqrtD);
+      rawRoots = [u + v + tr / 3];
+    } else if (Math.abs(D) <= 1e-9) {
+      // Repeated real roots
+      if (Math.abs(q) <= 1e-12) {
+        rawRoots = [tr / 3];
+      } else {
+        const u = Math.cbrt(-q / 2);
+        rawRoots = [2 * u + tr / 3, -u + tr / 3];
+      }
+    } else {
+      // Three distinct real roots (Casus irreducibilis trigonometric solution)
+      const r = Math.sqrt(-p / 3);
+      const cosPhi = Math.min(1, Math.max(-1, -q / (2 * r * r * r)));
+      const phi = Math.acos(cosPhi);
+      for (let k = 0; k < 3; k++) {
+        rawRoots.push(2 * r * Math.cos((phi + 2 * Math.PI * k) / 3) + tr / 3);
+      }
+    }
+
+    // Polish roots with Newton-Raphson on f(λ) = λ^3 - tr*λ^2 + c1*λ - det
+    const polished = rawRoots.map(lam => {
+      let x = lam;
+      for (let it = 0; it < 15; it++) {
+        const fx = x * x * x - tr * x * x + c1 * x - det;
+        const dfx = 3 * x * x - 2 * tr * x + c1;
+        if (Math.abs(dfx) < 1e-12) break;
+        x = x - fx / dfx;
+      }
+      return Math.abs(x) < 1e-10 ? 0 : x;
+    });
+
+    // Deduplicate close eigenvalues & sort descending
+    polished.sort((a, b) => b - a);
+    const unique = [];
+    for (const val of polished) {
+      if (!unique.some(u => Math.abs(u - val) < 1e-6)) {
+        unique.push(val);
+      }
+    }
+    return { values: unique, partialComplex: D > 1e-9 };
+  }
+
+  function rrefWithTol(M, tol = 1e-6) {
+    const A = M.map(r => [...r]);
+    const rows = A.length, cols = A[0].length;
+    let lead = 0;
+    for (let r = 0; r < rows; r++) {
+      if (cols <= lead) break;
+      let i = r;
+      while (Math.abs(A[i][lead]) < tol) {
+        i++;
+        if (rows === i) {
+          i = r;
+          lead++;
+          if (cols === lead) return A;
+        }
+      }
+      [A[i], A[r]] = [A[r], A[i]];
+      const val = A[r][lead];
+      A[r] = A[r].map(x => x / val);
+      for (let k = 0; k < rows; k++) {
+        if (k !== r) {
+          const factor = A[k][lead];
+          A[k] = A[k].map((x, j) => x - factor * A[r][j]);
+        }
+      }
+      lead++;
+    }
+    return A;
+  }
+
+  function cleanEigenvector(vec) {
+    // Normalize so the last non-zero entry is 1, then clear small denominators if rational
+    let lastNonZero = 0;
+    for (let i = vec.length - 1; i >= 0; i--) {
+      if (Math.abs(vec[i]) > 1e-6) {
+        lastNonZero = vec[i];
+        break;
+      }
+    }
+    if (Math.abs(lastNonZero) > 1e-9) {
+      vec = vec.map(v => v / lastNonZero);
+    }
+
+    const rats = vec.map(v => toRational(v, 200, 1e-6));
+    if (rats.every(r => r !== null)) {
+      let lcmDen = 1;
+      rats.forEach(r => {
+        lcmDen = (lcmDen * r.den) / gcd(lcmDen, r.den);
+      });
+      vec = rats.map(r => (r.num * lcmDen) / r.den);
+      // Divide out any common integer factor
+      const nonZeros = vec.filter(v => Math.abs(v) > 1e-9).map(v => Math.abs(Math.round(v)));
+      if (nonZeros.length) {
+        const common = nonZeros.reduce((acc, v) => gcd(acc, v));
+        if (common > 1) vec = vec.map(v => v / common);
+      }
+    }
+    return vec.map(v => (Math.abs(v) < 1e-9 ? 0 : v));
+  }
+
+  function computeNullspaceBasis(M) {
+    const n = M.length;
+    const R = rrefWithTol(M, 1e-6);
+    const pivotCols = [];
+    for (let r = 0; r < n; r++) {
+      const c = R[r].findIndex(v => Math.abs(v - 1) < 1e-5);
+      if (c !== -1 && R[r].slice(0, c).every(v => Math.abs(v) < 1e-5)) {
+        pivotCols.push({ row: r, col: c });
+      }
+    }
+
+    const pivotColSet = new Set(pivotCols.map(p => p.col));
+    const freeCols = [];
+    for (let c = 0; c < n; c++) {
+      if (!pivotColSet.has(c)) freeCols.push(c);
+    }
+
+    if (freeCols.length === 0) {
+      // Fallback for slight numerical drift on rank-(n-1) matrix: take cross-product or last column
+      const fallback = Array(n).fill(0);
+      fallback[n - 1] = 1;
+      for (const p of pivotCols) {
+        fallback[p.col] = -R[p.row][n - 1];
+      }
+      return [cleanEigenvector(fallback)];
+    }
+
+    return freeCols.map(fc => {
+      const vec = Array(n).fill(0);
+      vec[fc] = 1;
+      for (const p of pivotCols) {
+        vec[p.col] = -R[p.row][fc];
+      }
+      return cleanEigenvector(vec);
+    });
+  }
+
+  function computeEigenSystem(M, label) {
+    const solved = solveRealEigenvalues(M);
+    if (solved.complexNote) {
+      return { label, complexNote: solved.complexNote, pairs: [] };
+    }
+    const n = M.length;
+    const pairs = solved.values.map(lambda => {
+      const shifted = M.map((row, i) =>
+        row.map((val, j) => (i === j ? val - lambda : val))
+      );
+      const vectors = computeNullspaceBasis(shifted);
+      return { lambda, vectors };
+    });
+    return { label, pairs, partialComplex: solved.partialComplex };
+  }
+
+  function renderEigen(label, pairs, complexNote = null, partialComplex = false) {
+    lastResultMatrix = null;
+    lastScalarResult = null;
+    lastEigenResult = { label, pairs, complexNote, partialComplex };
+    document.getElementById('storeActions').style.display = 'none';
+
+    const out = document.getElementById('output');
+    if (complexNote) {
+      out.innerHTML = `<div style="color: #fde047;">${complexNote}</div>`;
+      return;
+    }
+
+    let html = '';
+    if (partialComplex) {
+      html += `<div style="color: #fde047; font-size: 0.85rem; margin-bottom: 0.5rem;">Note: This 3×3 matrix has 1 real eigenvalue and 2 complex conjugate eigenvalues.</div>`;
+    }
+    html += '<div class="eigen-grid">';
+    pairs.forEach((pair, idx) => {
+      const lamStr = formatMatrixEntry(pair.lambda);
+      const decStr = Math.abs(pair.lambda) < 1e-10 ? '0' : Number(pair.lambda.toFixed(5));
+      const approxNote = (matrixExactMode && lamStr !== `${decStr}`)
+        ? ` <span style="font-size: 0.8rem; color: var(--muted); font-weight: normal;">(≈ ${decStr})</span>`
+        : '';
+
+      const vecsHtml = pair.vectors.map((vec, vIdx) => {
+        const rows = vec.map(v => `<div>${formatMatrixEntry(v)}</div>`).join('');
+        return `
+          <div class="eigen-vec-row">
+            <span>v${pair.vectors.length > 1 ? `<sub>${idx + 1},${vIdx + 1}</sub>` : `<sub>${idx + 1}</sub>`} =</span>
+            <div class="eigen-vec-box">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      html += `
+        <div class="eigen-item">
+          <div class="eigen-lambda">λ<sub>${idx + 1}</sub> = ${lamStr}${approxNote}</div>
+          ${vecsHtml}
+        </div>
+      `;
+    });
+    html += '</div>';
+    out.innerHTML = html;
   }
 
   function calculate(op) {
@@ -1106,6 +1703,7 @@
 
     lastResultMatrix = null;
     lastScalarResult = null;
+    lastEigenResult = null;
     storeActions.style.display = 'none';
 
     try {
@@ -1149,6 +1747,14 @@
       } else if (op === 'rrefB') {
         opLabel.textContent = '(RREF of B)';
         renderMatrix(rref(B));
+      } else if (op === 'eigenA') {
+        opLabel.textContent = '(Eigenvalues & Eigenvectors of A)';
+        const sys = computeEigenSystem(A, 'A');
+        renderEigen('A', sys.pairs, sys.complexNote, sys.partialComplex);
+      } else if (op === 'eigenB') {
+        opLabel.textContent = '(Eigenvalues & Eigenvectors of B)';
+        const sys = computeEigenSystem(B, 'B');
+        renderEigen('B', sys.pairs, sys.complexNote, sys.partialComplex);
       }
     } catch (err) {
       opLabel.textContent = '';
@@ -1211,6 +1817,7 @@
   function renderMatrix(M) {
     lastResultMatrix = M;
     lastScalarResult = null;
+    lastEigenResult = null;
     document.getElementById('storeActions').style.display = 'flex';
     let html = '<table class="result-table">';
     M.forEach(row => {
@@ -1224,22 +1831,340 @@
     document.getElementById('output').innerHTML = html;
   }
 
-  // --- GRAPHING CALCULATOR ENGINE ---
+  // --- GRAPHING CALCULATOR ENGINE (CARTESIAN, POLAR & PARAMETRIC + ROOTS/INTERSECTIONS + TRACER & TABLE) ---
   const EQ_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+  let graphCoordMode = 'rect'; // 'rect' | 'polar' | 'param'
+  let savedRectEqs = ['x^2 - 4', '2*x - 1', '', ''];
+  let savedPolarEqs = ['3*cos(3*theta)', '2 + 2*sin(theta)', '', ''];
+  let activeGraphInput = document.getElementById('eq0');
+
   let view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
   let isDragging = false;
   let dragStart = { x: 0, y: 0 };
+  let pointerDownPos = { x: 0, y: 0 };
 
-  function compileExpression(raw) {
+  let traceEnabled = true;
+  let tracedPoint = null;
+  let specialPoints = []; // [{ x, y, label }]
+  let tableExactMode = true;
+
+  function onGraphInputChange() {
+    specialPoints = [];
+    document.getElementById('specialPointsBar').style.display = 'none';
+    drawGraph();
+    buildValueTable();
+  }
+
+  function clearSpecialPoints() {
+    specialPoints = [];
+    document.getElementById('specialPointsBar').style.display = 'none';
+    drawGraph();
+  }
+
+  // Numerical Bisection Root Solver for any g(x) = 0 on [view.xMin, view.xMax]
+  function solveZerosInView(gFn) {
+    const N = 2000;
+    const dx = (view.xMax - view.xMin) / N;
+    const roots = [];
+
+    const addRoot = r => {
+      const clean = Math.abs(r) < 1e-9 ? 0 : r;
+      if (!roots.some(existing => Math.abs(existing - clean) < 1e-4)) {
+        roots.push(clean);
+      }
+    };
+
+    let prevX = view.xMin;
+    let prevY = gFn(prevX);
+
+    for (let i = 1; i <= N; i++) {
+      const currX = view.xMin + i * dx;
+      const currY = gFn(currX);
+
+      if (isFinite(currY) && Math.abs(currY) < 1e-11) {
+        addRoot(currX);
+      } else if (isFinite(prevY) && isFinite(currY) && prevY * currY < 0 && Math.abs(currY - prevY) < 1e4) {
+        let lo = prevX, hi = currX, fLo = prevY;
+        for (let iter = 0; iter < 50; iter++) {
+          const mid = (lo + hi) / 2;
+          const fMid = gFn(mid);
+          if (!isFinite(fMid)) break;
+          if (Math.abs(fMid) < 1e-12 || (hi - lo) / 2 < 1e-11) {
+            lo = hi = mid;
+            break;
+          }
+          if (fLo * fMid <= 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+            fLo = fMid;
+          }
+        }
+        const rootX = (lo + hi) / 2;
+        if (Math.abs(gFn(rootX)) < 1e-4) {
+          addRoot(rootX);
+        }
+      }
+      prevX = currX;
+      prevY = currY;
+    }
+    return roots;
+  }
+
+  function formatPointPair(x, y) {
+    const xExact = formatExactValue(x, false);
+    const yExact = formatExactValue(y, false);
+    const xStr = xExact || Number(x.toFixed(4));
+    const yStr = yExact || Number(y.toFixed(4));
+    return `(${xStr}, ${yStr})`;
+  }
+
+  function findCartesianRoots() {
+    if (graphCoordMode !== 'rect') return;
+    const bar = document.getElementById('specialPointsBar');
+    const txt = document.getElementById('specialPointsText');
+    const raw1 = document.getElementById('eq0').value;
+
+    let fn1;
+    try {
+      fn1 = compileGraphExpression(raw1, 'x');
+    } catch (e) {
+      txt.textContent = e.message;
+      bar.style.display = 'flex';
+      return;
+    }
+
+    if (!fn1) {
+      txt.textContent = 'Enter a function in y₁ first.';
+      bar.style.display = 'flex';
+      return;
+    }
+
+    const xs = solveZerosInView(x => {
+      try { return fn1(x); } catch { return NaN; }
+    });
+
+    if (!xs.length) {
+      specialPoints = [];
+      txt.textContent = 'No roots (x-intercepts) for y₁ in the current view.';
+    } else {
+      specialPoints = xs.map(x => ({ x, y: 0, label: formatPointPair(x, 0) }));
+      txt.textContent = `Roots of y₁:  ${specialPoints.map(p => p.label).join(' ,   ')}`;
+    }
+    bar.style.display = 'flex';
+    drawGraph();
+  }
+
+  function findCartesianIntersections() {
+    if (graphCoordMode !== 'rect') return;
+    const bar = document.getElementById('specialPointsBar');
+    const txt = document.getElementById('specialPointsText');
+    const raw1 = document.getElementById('eq0').value;
+    const raw2 = document.getElementById('eq1').value;
+
+    let fn1, fn2;
+    try {
+      fn1 = compileGraphExpression(raw1, 'x');
+      fn2 = compileGraphExpression(raw2, 'x');
+    } catch (e) {
+      txt.textContent = e.message;
+      bar.style.display = 'flex';
+      return;
+    }
+
+    if (!fn1 || !fn2) {
+      txt.textContent = 'Enter functions in both y₁ and y₂ to find intersections.';
+      bar.style.display = 'flex';
+      return;
+    }
+
+    const xs = solveZerosInView(x => {
+      try { return fn1(x) - fn2(x); } catch { return NaN; }
+    });
+
+    if (!xs.length) {
+      specialPoints = [];
+      txt.textContent = 'No intersections between y₁ and y₂ in the current view.';
+    } else {
+      specialPoints = xs.map(x => {
+        const y = fn1(x);
+        const cleanY = Math.abs(y) < 1e-9 ? 0 : y;
+        return { x, y: cleanY, label: formatPointPair(x, cleanY) };
+      });
+      txt.textContent = `Intersections (y₁ ∩ y₂):  ${specialPoints.map(p => p.label).join(' ,   ')}`;
+    }
+    bar.style.display = 'flex';
+    drawGraph();
+  }
+
+  function setGraphCoordMode(mode) {
+    if (mode === graphCoordMode) return;
+
+    if (graphCoordMode === 'rect') {
+      savedRectEqs = [0, 1, 2, 3].map(i => document.getElementById(`eq${i}`).value);
+    } else if (graphCoordMode === 'polar') {
+      savedPolarEqs = [0, 1, 2, 3].map(i => document.getElementById(`eq${i}`).value);
+    }
+
+    graphCoordMode = mode;
+    tracedPoint = null;
+    specialPoints = [];
+    document.getElementById('specialPointsBar').style.display = 'none';
+    document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
+
+    document.getElementById('btnGraphRect').classList.toggle('active', mode === 'rect');
+    document.getElementById('btnGraphPolar').classList.toggle('active', mode === 'polar');
+    document.getElementById('btnGraphParam').classList.toggle('active', mode === 'param');
+
+    document.getElementById('btnFindRoots').style.display = mode === 'rect' ? 'inline-block' : 'none';
+    document.getElementById('btnFindIntersect').style.display = mode === 'rect' ? 'inline-block' : 'none';
+
+    const boundsBox = document.getElementById('paramBoundsBox');
+    const stdContainer = document.getElementById('standardEqContainer');
+    const paramContainer = document.getElementById('parametricEqContainer');
+    const varBtn = document.getElementById('insertVarBtn');
+    const helpBox = document.getElementById('graphSyntaxHelp');
+    const traceSel = document.getElementById('traceCurveSelect');
+
+    if (mode === 'polar') {
+      boundsBox.style.display = 'grid';
+      stdContainer.style.display = 'block';
+      paramContainer.style.display = 'none';
+      varBtn.style.display = 'inline-block';
+      varBtn.textContent = 'Insert θ';
+      document.getElementById('boundMinLabel').textContent = 'θ min (rad)';
+      document.getElementById('boundMaxLabel').textContent = 'θ max (rad)';
+      document.getElementById('paramMin').value = '0';
+      document.getElementById('paramMax').value = '2*pi';
+
+      const placeholders = ['e.g. 3*cos(3*theta)', 'e.g. 2 + 2*sin(theta)', 'e.g. theta / 2', 'e.g. 4*sin(2*θ)'];
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`eqLabel${i}`).textContent = `r${['₁','₂','₃','₄'][i]} =`;
+        const inp = document.getElementById(`eq${i}`);
+        inp.value = savedPolarEqs[i];
+        inp.placeholder = placeholders[i];
+      }
+      activeGraphInput = document.getElementById('eq0');
+
+      traceSel.innerHTML = `
+        <option value="0">r₁</option>
+        <option value="1">r₂</option>
+        <option value="2">r₃</option>
+        <option value="3">r₄</option>
+      `;
+
+      document.getElementById('tblStartLabel').textContent = 'θ Start:';
+      document.getElementById('tblStepLabel').textContent = 'Step (Δθ):';
+      document.getElementById('tblStart').value = '0';
+      document.getElementById('tblStep').value = 'pi/6';
+
+      view = { xMin: -6, xMax: 6, yMin: -6, yMax: 6 };
+      helpBox.innerHTML = `
+        <strong>Polar syntax (<code>r = f(θ)</code>):</strong><br>
+        Use <code>theta</code> or <code>θ</code> (e.g. <code>3*cos(3*theta)</code>)<br>
+        <code>sin(θ)</code>, <code>cos(θ)</code>, <code>tan(θ)</code>, <code>sqrt(θ)</code><br>
+        Constants: <code>pi</code>, <code>e</code>
+      `;
+    } else if (mode === 'param') {
+      boundsBox.style.display = 'grid';
+      stdContainer.style.display = 'none';
+      paramContainer.style.display = 'block';
+      varBtn.style.display = 'inline-block';
+      varBtn.textContent = 'Insert t';
+      document.getElementById('boundMinLabel').textContent = 't min';
+      document.getElementById('boundMaxLabel').textContent = 't max';
+      document.getElementById('paramMin').value = '0';
+      document.getElementById('paramMax').value = '2*pi';
+      activeGraphInput = document.getElementById('px0');
+
+      traceSel.innerHTML = `
+        <option value="0">Curve 1 (x₁, y₁)</option>
+        <option value="1">Curve 2 (x₂, y₂)</option>
+        <option value="2">Curve 3 (x₃, y₃)</option>
+      `;
+
+      document.getElementById('tblStartLabel').textContent = 't Start:';
+      document.getElementById('tblStepLabel').textContent = 'Step (Δt):';
+      document.getElementById('tblStart').value = '0';
+      document.getElementById('tblStep').value = 'pi/4';
+
+      view = { xMin: -6, xMax: 6, yMin: -6, yMax: 6 };
+      helpBox.innerHTML = `
+        <strong>Parametric syntax (<code>x(t), y(t)</code>):</strong><br>
+        Use parameter <code>t</code> (e.g. <code>3*cos(t)</code> and <code>3*sin(t)</code>)<br>
+        <code>sin(t)</code>, <code>cos(t)</code>, <code>tan(t)</code>, <code>sqrt(t)</code><br>
+        Constants: <code>pi</code>, <code>e</code>
+      `;
+    } else {
+      boundsBox.style.display = 'none';
+      stdContainer.style.display = 'block';
+      paramContainer.style.display = 'none';
+      varBtn.style.display = 'none';
+
+      const placeholders = ['e.g. 2*x + 1', 'e.g. sin(x)', 'e.g. sqrt(x)', 'e.g. e^x'];
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`eqLabel${i}`).textContent = `y${['₁','₂','₃','₄'][i]} =`;
+        const inp = document.getElementById(`eq${i}`);
+        inp.value = savedRectEqs[i];
+        inp.placeholder = placeholders[i];
+      }
+      activeGraphInput = document.getElementById('eq0');
+
+      traceSel.innerHTML = `
+        <option value="0">y₁</option>
+        <option value="1">y₂</option>
+        <option value="2">y₃</option>
+        <option value="3">y₄</option>
+      `;
+
+      document.getElementById('tblStartLabel').textContent = 'x Start:';
+      document.getElementById('tblStepLabel').textContent = 'Step (Δx):';
+      document.getElementById('tblStart').value = '-3';
+      document.getElementById('tblStep').value = '1';
+
+      view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+      helpBox.innerHTML = `
+        <strong>Supported syntax:</strong><br>
+        <code>+ - * / ^</code> (e.g. <code>2x^2 - 3x + 1</code>)<br>
+        <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code><br>
+        <code>sqrt(x)</code>, <code>abs(x)</code>, <code>ln(x)</code>, <code>log(x)</code><br>
+        Constants: <code>pi</code>, <code>e</code>
+      `;
+    }
+
+    onGraphInputChange();
+  }
+
+  function insertGraphVarSymbol() {
+    const sym = graphCoordMode === 'polar' ? 'θ' : 't';
+    const fallback = graphCoordMode === 'polar' ? document.getElementById('eq0') : document.getElementById('px0');
+    const inp = activeGraphInput || fallback;
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
+    inp.focus();
+    inp.setSelectionRange(start + sym.length, start + sym.length);
+    onGraphInputChange();
+  }
+
+  function compileGraphExpression(raw, varName = 'x') {
     let expr = raw.trim().toLowerCase();
     if (!expr) return null;
 
-    expr = expr.replace(/^y\s*=\s*/, '');
+    if (varName === 'x') {
+      expr = expr.replace(/^y\s*=\s*/, '');
+    } else if (varName === 'theta') {
+      expr = expr.replace(/^r\s*=\s*/, '').replace(/θ/g, 'theta');
+    } else if (varName === 't') {
+      expr = expr.replace(/^[xy]\s*(\(t\))?\s*=\s*/, '');
+    }
+
+    const vPattern = varName;
 
     expr = expr
-      .replace(/(\d)(x|\(|sin|cos|tan|sqrt|abs|ln|log|pi|e\b)/g, '$1*$2')
-      .replace(/(\))(x|\d|\()/g, '$1*$2')
-      .replace(/\b(x|pi)\s*\(/g, '$1*(');
+      .replace(new RegExp(`(\\d)(${vPattern}|\\(|sin|cos|tan|sqrt|abs|ln|log|pi|e\\b)`, 'g'), '$1*$2')
+      .replace(new RegExp(`(\\))(${vPattern}|\\d|\\()`, 'g'), '$1*$2')
+      .replace(new RegExp(`\\b(${vPattern}|pi)\\s*\\(`, 'g'), '$1*(');
 
     expr = expr
       .replace(/\^/g, '**')
@@ -1253,14 +2178,28 @@
       .replace(/\bpi\b/g, 'Math.PI')
       .replace(/\be\b/g, 'Math.E');
 
-    const sanitized = expr.replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log|PI|E)/g, '');
-    if (/[^0-9x+\-*/().,\s]/.test(sanitized)) {
+    const sanitized = expr
+      .replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log|PI|E)/g, '')
+      .replace(new RegExp(`\\b${vPattern}\\b`, 'g'), '');
+
+    if (/[^0-9+\-*/().,\s]/.test(sanitized)) {
       throw new Error(`Invalid syntax in "${raw}"`);
     }
 
-    const fn = new Function('x', `return ${expr};`);
+    const fn = new Function(varName, `return ${expr};`);
     fn(1);
     return fn;
+  }
+
+  function evalBoundExpr(raw, fallback) {
+    try {
+      const fn = compileGraphExpression(raw, 'x');
+      if (!fn) return fallback;
+      const v = fn(0);
+      return (typeof v === 'number' && isFinite(v)) ? v : fallback;
+    } catch {
+      return fallback;
+    }
   }
 
   function resizeCanvas() {
@@ -1306,36 +2245,77 @@
     ctx.font = '11px system-ui, sans-serif';
     ctx.fillStyle = '#64748b';
 
-    const firstX = Math.ceil(view.xMin / xStep) * xStep;
-    for (let x = firstX; x <= view.xMax; x += xStep) {
-      const px = toPxX(x);
-      ctx.strokeStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, h);
-      ctx.stroke();
+    if (graphCoordMode === 'polar') {
+      const originX = toPxX(0);
+      const originY = toPxY(0);
+      const pxPerUnitX = w / (view.xMax - view.xMin);
+      const pxPerUnitY = h / (view.yMax - view.yMin);
+      const rStep = getNiceStep(Math.max(view.xMax - view.xMin, view.yMax - view.yMin));
 
-      if (Math.abs(x) > 1e-9) {
-        const yAxisPx = Math.min(Math.max(toPxY(0), 14), h - 6);
-        ctx.fillText(Number(x.toFixed(4)), px + 3, yAxisPx - 4);
+      const corners = [
+        Math.hypot(view.xMin, view.yMin),
+        Math.hypot(view.xMax, view.yMin),
+        Math.hypot(view.xMin, view.yMax),
+        Math.hypot(view.xMax, view.yMax)
+      ];
+      const maxR = Math.max(...corners);
+
+      ctx.strokeStyle = '#1e293b';
+      for (let k = 0; k < 12; k++) {
+        const ang = (k * Math.PI) / 6;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(
+          originX + Math.cos(ang) * maxR * pxPerUnitX * 1.2,
+          originY - Math.sin(ang) * maxR * pxPerUnitY * 1.2
+        );
+        ctx.stroke();
+      }
+
+      for (let r = rStep; r <= maxR; r += rStep) {
+        ctx.beginPath();
+        ctx.ellipse(originX, originY, r * pxPerUnitX, r * pxPerUnitY, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const labelPx = toPxX(r);
+        if (labelPx > 10 && labelPx < w - 25) {
+          const yLabel = Math.min(Math.max(originY - 4, 14), h - 6);
+          ctx.fillText(Number(r.toFixed(4)), labelPx + 3, yLabel);
+        }
+      }
+    } else {
+      const firstX = Math.ceil(view.xMin / xStep) * xStep;
+      for (let x = firstX; x <= view.xMax; x += xStep) {
+        const px = toPxX(x);
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+
+        if (Math.abs(x) > 1e-9) {
+          const yAxisPx = Math.min(Math.max(toPxY(0), 14), h - 6);
+          ctx.fillText(Number(x.toFixed(4)), px + 3, yAxisPx - 4);
+        }
+      }
+
+      const firstY = Math.ceil(view.yMin / yStep) * yStep;
+      for (let y = firstY; y <= view.yMax; y += yStep) {
+        const py = toPxY(y);
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(w, py);
+        ctx.stroke();
+
+        if (Math.abs(y) > 1e-9) {
+          const xAxisPx = Math.min(Math.max(toPxX(0), 6), w - 32);
+          ctx.fillText(Number(y.toFixed(4)), xAxisPx + 5, py - 3);
+        }
       }
     }
 
-    const firstY = Math.ceil(view.yMin / yStep) * yStep;
-    for (let y = firstY; y <= view.yMax; y += yStep) {
-      const py = toPxY(y);
-      ctx.strokeStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.moveTo(0, py);
-      ctx.lineTo(w, py);
-      ctx.stroke();
-
-      if (Math.abs(y) > 1e-9) {
-        const xAxisPx = Math.min(Math.max(toPxX(0), 6), w - 32);
-        ctx.fillText(Number(y.toFixed(4)), xAxisPx + 5, py - 3);
-      }
-    }
-
+    // Principal Axes
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.5;
     if (view.yMin <= 0 && view.yMax >= 0) {
@@ -1356,60 +2336,447 @@
     const errBox = document.getElementById('graphError');
     errBox.textContent = '';
 
-    for (let idx = 0; idx < 4; idx++) {
-      const raw = document.getElementById(`eq${idx}`).value;
-      if (!raw.trim()) continue;
+    if (graphCoordMode === 'polar') {
+      const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
+      const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
 
-      let fn;
-      try {
-        fn = compileExpression(raw);
-      } catch (e) {
-        errBox.textContent = e.message;
-        continue;
+      if (tMax <= tMin) {
+        errBox.textContent = 'θ max must be greater than θ min.';
+        ctx.restore();
+        return;
       }
 
-      ctx.strokeStyle = EQ_COLORS[idx];
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
+      for (let idx = 0; idx < 4; idx++) {
+        const raw = document.getElementById(`eq${idx}`).value;
+        if (!raw.trim()) continue;
 
-      let penDown = false;
-      let prevPy = null;
-      const samples = Math.max(w * 2, 600);
-
-      for (let s = 0; s <= samples; s++) {
-        const x = view.xMin + (s / samples) * (view.xMax - view.xMin);
-        let y;
+        let fn;
         try {
-          y = fn(x);
-        } catch {
-          penDown = false;
+          fn = compileGraphExpression(raw, 'theta');
+        } catch (e) {
+          errBox.textContent = e.message;
           continue;
         }
 
-        if (typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
-          penDown = false;
-          continue;
-        }
+        ctx.strokeStyle = EQ_COLORS[idx];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
 
-        const px = toPxX(x);
-        const py = toPxY(y);
+        let penDown = false;
+        let prevPx = null;
+        let prevPy = null;
+        const span = tMax - tMin;
+        const samples = Math.min(Math.max(Math.ceil(span * 240), 720), 6000);
 
-        if (penDown && prevPy !== null && Math.abs(py - prevPy) > h * 0.8) {
-          penDown = false;
-        }
+        for (let s = 0; s <= samples; s++) {
+          const theta = tMin + (s / samples) * span;
+          let r;
+          try { r = fn(theta); } catch { penDown = false; continue; }
 
-        if (!penDown) {
-          ctx.moveTo(px, py);
-          penDown = true;
-        } else {
-          ctx.lineTo(px, py);
+          if (typeof r !== 'number' || !isFinite(r) || isNaN(r)) {
+            penDown = false;
+            continue;
+          }
+
+          const px = toPxX(r * Math.cos(theta));
+          const py = toPxY(r * Math.sin(theta));
+
+          if (penDown && prevPx !== null && Math.hypot(px - prevPx, py - prevPy) > Math.max(w, h) * 0.6) {
+            penDown = false;
+          }
+
+          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
+          else { ctx.lineTo(px, py); }
+          prevPx = px;
+          prevPy = py;
         }
-        prevPy = py;
+        ctx.stroke();
       }
+    } else if (graphCoordMode === 'param') {
+      const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
+      const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
+
+      if (tMax <= tMin) {
+        errBox.textContent = 't max must be greater than t min.';
+        ctx.restore();
+        return;
+      }
+
+      for (let idx = 0; idx < 3; idx++) {
+        const rawX = document.getElementById(`px${idx}`).value;
+        const rawY = document.getElementById(`py${idx}`).value;
+        if (!rawX.trim() || !rawY.trim()) continue;
+
+        let fnX, fnY;
+        try {
+          fnX = compileGraphExpression(rawX, 't');
+          fnY = compileGraphExpression(rawY, 't');
+        } catch (e) {
+          errBox.textContent = e.message;
+          continue;
+        }
+
+        ctx.strokeStyle = EQ_COLORS[idx];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+
+        let penDown = false;
+        let prevPx = null;
+        let prevPy = null;
+        const span = tMax - tMin;
+        const samples = Math.min(Math.max(Math.ceil(span * 240), 720), 6000);
+
+        for (let s = 0; s <= samples; s++) {
+          const t = tMin + (s / samples) * span;
+          let x, y;
+          try { x = fnX(t); y = fnY(t); } catch { penDown = false; continue; }
+
+          if (typeof x !== 'number' || !isFinite(x) || isNaN(x) ||
+              typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
+            penDown = false;
+            continue;
+          }
+
+          const px = toPxX(x);
+          const py = toPxY(y);
+
+          if (penDown && prevPx !== null && Math.hypot(px - prevPx, py - prevPy) > Math.max(w, h) * 0.6) {
+            penDown = false;
+          }
+
+          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
+          else { ctx.lineTo(px, py); }
+          prevPx = px;
+          prevPy = py;
+        }
+        ctx.stroke();
+      }
+    } else {
+      for (let idx = 0; idx < 4; idx++) {
+        const raw = document.getElementById(`eq${idx}`).value;
+        if (!raw.trim()) continue;
+
+        let fn;
+        try {
+          fn = compileGraphExpression(raw, 'x');
+        } catch (e) {
+          errBox.textContent = e.message;
+          continue;
+        }
+
+        ctx.strokeStyle = EQ_COLORS[idx];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+
+        let penDown = false;
+        let prevPy = null;
+        const samples = Math.max(w * 2, 600);
+
+        for (let s = 0; s <= samples; s++) {
+          const x = view.xMin + (s / samples) * (view.xMax - view.xMin);
+          let y;
+          try { y = fn(x); } catch { penDown = false; continue; }
+
+          if (typeof y !== 'number' || !isFinite(y) || isNaN(y)) {
+            penDown = false;
+            continue;
+          }
+
+          const px = toPxX(x);
+          const py = toPxY(y);
+
+          if (penDown && prevPy !== null && Math.abs(py - prevPy) > h * 0.8) {
+            penDown = false;
+          }
+
+          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
+          else { ctx.lineTo(px, py); }
+          prevPy = py;
+        }
+        ctx.stroke();
+      }
+    }
+
+    // Draw Special Points (Roots & Intersections)
+    if (specialPoints.length) {
+      ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      specialPoints.forEach(pt => {
+        const spx = toPxX(pt.x);
+        const spy = toPxY(pt.y);
+        if (spx < -20 || spx > w + 20 || spy < -20 || spy > h + 20) return;
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(spx, spy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const textW = ctx.measureText(pt.label).width;
+        const boxX = Math.min(Math.max(spx + 8, 6), w - textW - 16);
+        const boxY = Math.max(spy - 24, 6);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(boxX, boxY, textW + 10, 18);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX, boxY, textW + 10, 18);
+
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(pt.label, boxX + 5, boxY + 13);
+      });
+    }
+
+    // Draw Traced Point Crosshair & Dot if active
+    if (traceEnabled && tracedPoint && isFinite(tracedPoint.x) && isFinite(tracedPoint.y)) {
+      const tpx = toPxX(tracedPoint.x);
+      const tpy = toPxY(tracedPoint.y);
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tpx, 0);
+      ctx.lineTo(tpx, h);
+      ctx.moveTo(0, tpy);
+      ctx.lineTo(w, tpy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = tracedPoint.color || '#6ee7b7';
+      ctx.beginPath();
+      ctx.arc(tpx, tpy, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
       ctx.stroke();
     }
 
     ctx.restore();
+  }
+
+  // --- CURVE TRACER LOGIC ---
+  function toggleTraceMode() {
+    traceEnabled = !traceEnabled;
+    const btn = document.getElementById('btnTraceToggle');
+    btn.textContent = traceEnabled ? 'Trace: ON' : 'Trace: OFF';
+    btn.classList.toggle('active', traceEnabled);
+    if (!traceEnabled) {
+      tracedPoint = null;
+      document.getElementById('tracePointReadout').textContent = 'Tracing disabled';
+    } else {
+      document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
+    }
+    drawGraph();
+  }
+
+  function onTraceCurveChange() {
+    tracedPoint = null;
+    document.getElementById('tracePointReadout').textContent = 'Click or hover on canvas to trace curve';
+    drawGraph();
+  }
+
+  function updateTraceAtCursor(mathX, mathY) {
+    if (!traceEnabled) return;
+    const idx = parseInt(document.getElementById('traceCurveSelect').value) || 0;
+    const color = EQ_COLORS[idx];
+    const readout = document.getElementById('tracePointReadout');
+
+    try {
+      if (graphCoordMode === 'rect') {
+        const raw = document.getElementById(`eq${idx}`).value;
+        const fn = compileGraphExpression(raw, 'x');
+        if (!fn) {
+          readout.textContent = `y${['₁','₂','₃','₄'][idx]} is empty`;
+          return;
+        }
+        const y = fn(mathX);
+        if (!isFinite(y)) return;
+        tracedPoint = { x: mathX, y, color };
+        const xStr = formatExactValue(mathX, false) || mathX.toFixed(3);
+        const yStr = formatExactValue(y, false) || y.toFixed(4);
+        readout.textContent = `y${['₁','₂','₃','₄'][idx]}:  x = ${xStr},  y = ${yStr} (≈ ${y.toFixed(4)})`;
+      } else if (graphCoordMode === 'polar') {
+        const raw = document.getElementById(`eq${idx}`).value;
+        const fn = compileGraphExpression(raw, 'theta');
+        if (!fn) {
+          readout.textContent = `r${['₁','₂','₃','₄'][idx]} is empty`;
+          return;
+        }
+        const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
+        const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
+        let bestTheta = tMin, bestDist = Infinity, bestR = 0, bestX = 0, bestY = 0;
+        const steps = 1200;
+        for (let s = 0; s <= steps; s++) {
+          const th = tMin + (s / steps) * (tMax - tMin);
+          const r = fn(th);
+          if (!isFinite(r)) continue;
+          const cx = r * Math.cos(th);
+          const cy = r * Math.sin(th);
+          const d = Math.hypot(cx - mathX, cy - mathY);
+          if (d < bestDist) {
+            bestDist = d;
+            bestTheta = th;
+            bestR = r;
+            bestX = cx;
+            bestY = cy;
+          }
+        }
+        tracedPoint = { x: bestX, y: bestY, color };
+        const thExact = formatExactValue(bestTheta, true) || `${bestTheta.toFixed(3)} rad`;
+        const rExact = formatExactValue(bestR, false) || bestR.toFixed(4);
+        readout.textContent = `r${['₁','₂','₃','₄'][idx]}:  θ = ${thExact},  r = ${rExact} (≈ ${bestR.toFixed(3)})`;
+      } else if (graphCoordMode === 'param') {
+        const rawX = document.getElementById(`px${idx}`).value;
+        const rawY = document.getElementById(`py${idx}`).value;
+        const fnX = compileGraphExpression(rawX, 't');
+        const fnY = compileGraphExpression(rawY, 't');
+        if (!fnX || !fnY) {
+          readout.textContent = `Curve ${idx + 1} is incomplete`;
+          return;
+        }
+        const tMin = evalBoundExpr(document.getElementById('paramMin').value, 0);
+        const tMax = evalBoundExpr(document.getElementById('paramMax').value, 2 * Math.PI);
+        let bestT = tMin, bestDist = Infinity, bestX = 0, bestY = 0;
+        const steps = 1200;
+        for (let s = 0; s <= steps; s++) {
+          const t = tMin + (s / steps) * (tMax - tMin);
+          const cx = fnX(t);
+          const cy = fnY(t);
+          if (!isFinite(cx) || !isFinite(cy)) continue;
+          const d = Math.hypot(cx - mathX, cy - mathY);
+          if (d < bestDist) {
+            bestDist = d;
+            bestT = t;
+            bestX = cx;
+            bestY = cy;
+          }
+        }
+        tracedPoint = { x: bestX, y: bestY, color };
+        const tExact = formatExactValue(bestT, true) || bestT.toFixed(3);
+        readout.textContent = `Curve ${idx + 1}:  t = ${tExact},  x = ${bestX.toFixed(3)},  y = ${bestY.toFixed(3)}`;
+      }
+      drawGraph();
+    } catch {
+      // Ignore transient syntax errors while typing
+    }
+  }
+
+  // --- TABLE OF VALUES LOGIC ---
+  function toggleTableExactMode() {
+    tableExactMode = !tableExactMode;
+    document.getElementById('btnTableExactToggle').textContent = tableExactMode
+      ? 'Table: Exact (S⇔D)'
+      : 'Table: Decimal (S⇔D)';
+    buildValueTable();
+  }
+
+  function formatTableCell(val) {
+    if (typeof val !== 'number' || isNaN(val) || !isFinite(val)) return 'Undefined';
+    const clean = Math.abs(val) < 1e-11 ? 0 : Number(val.toFixed(4));
+    if (!tableExactMode) return `${clean}`;
+    const exact = formatExactValue(val, true);
+    return exact || `${clean}`;
+  }
+
+  function buildValueTable() {
+    const container = document.getElementById('valueTableContainer');
+    const start = evalBoundExpr(document.getElementById('tblStart').value, 0);
+    const step = evalBoundExpr(document.getElementById('tblStep').value, 1);
+    const count = Math.min(Math.max(parseInt(document.getElementById('tblCount').value) || 8, 2), 40);
+
+    if (step === 0) {
+      container.innerHTML = '<div style="padding: 0.75rem; color: #fca5a5;">Step cannot be zero.</div>';
+      return;
+    }
+
+    let html = '<table class="val-table"><thead><tr>';
+
+    if (graphCoordMode === 'rect') {
+      const fns = [0, 1, 2, 3].map(i => {
+        try { return compileGraphExpression(document.getElementById(`eq${i}`).value, 'x'); }
+        catch { return null; }
+      });
+
+      html += '<th>x</th>';
+      fns.forEach((fn, i) => {
+        if (fn) html += `<th style="color: ${EQ_COLORS[i]};">y${['₁','₂','₃','₄'][i]}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      for (let r = 0; r < count; r++) {
+        const x = start + r * step;
+        html += `<tr><td class="param-col">${formatTableCell(x)}</td>`;
+        fns.forEach(fn => {
+          if (fn) {
+            let y;
+            try { y = fn(x); } catch { y = NaN; }
+            html += `<td>${formatTableCell(y)}</td>`;
+          }
+        });
+        html += '</tr>';
+      }
+    } else if (graphCoordMode === 'polar') {
+      const fns = [0, 1, 2, 3].map(i => {
+        try { return compileGraphExpression(document.getElementById(`eq${i}`).value, 'theta'); }
+        catch { return null; }
+      });
+
+      html += '<th>θ (rad)</th>';
+      fns.forEach((fn, i) => {
+        if (fn) html += `<th style="color: ${EQ_COLORS[i]};">r${['₁','₂','₃','₄'][i]}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      for (let r = 0; r < count; r++) {
+        const th = start + r * step;
+        html += `<tr><td class="param-col">${formatTableCell(th)}</td>`;
+        fns.forEach(fn => {
+          if (fn) {
+            let radVal;
+            try { radVal = fn(th); } catch { radVal = NaN; }
+            html += `<td>${formatTableCell(radVal)}</td>`;
+          }
+        });
+        html += '</tr>';
+      }
+    } else if (graphCoordMode === 'param') {
+      const pairs = [0, 1, 2].map(i => {
+        try {
+          const fx = compileGraphExpression(document.getElementById(`px${i}`).value, 't');
+          const fy = compileGraphExpression(document.getElementById(`py${i}`).value, 't');
+          return (fx && fy) ? { fx, fy } : null;
+        } catch {
+          return null;
+        }
+      });
+
+      html += '<th>t</th>';
+      pairs.forEach((p, i) => {
+        if (p) {
+          html += `<th style="color: ${EQ_COLORS[i]};">x${['₁','₂','₃'][i]}(t)</th>`;
+          html += `<th style="color: ${EQ_COLORS[i]};">y${['₁','₂','₃'][i]}(t)</th>`;
+        }
+      });
+      html += '</tr></thead><tbody>';
+
+      for (let r = 0; r < count; r++) {
+        const t = start + r * step;
+        html += `<tr><td class="param-col">${formatTableCell(t)}</td>`;
+        pairs.forEach(p => {
+          if (p) {
+            let xv, yv;
+            try { xv = p.fx(t); yv = p.fy(t); } catch { xv = NaN; yv = NaN; }
+            html += `<td>${formatTableCell(xv)}</td><td>${formatTableCell(yv)}</td>`;
+          }
+        });
+        html += '</tr>';
+      }
+    }
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
   }
 
   function zoomGraph(factor) {
@@ -1422,19 +2789,32 @@
   }
 
   function resetViewport() {
-    view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+    if (graphCoordMode === 'polar' || graphCoordMode === 'param') {
+      view = { xMin: -6, xMax: 6, yMin: -6, yMax: 6 };
+    } else {
+      view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+    }
     drawGraph();
   }
 
   function clearEquations() {
-    for (let i = 0; i < 4; i++) document.getElementById(`eq${i}`).value = '';
-    drawGraph();
+    if (graphCoordMode === 'param') {
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`px${i}`).value = '';
+        document.getElementById(`py${i}`).value = '';
+      }
+    } else {
+      for (let i = 0; i < 4; i++) document.getElementById(`eq${i}`).value = '';
+    }
+    tracedPoint = null;
+    onGraphInputChange();
   }
 
   const gCanvas = document.getElementById('graphCanvas');
   gCanvas.addEventListener('pointerdown', e => {
     isDragging = true;
     dragStart = { x: e.clientX, y: e.clientY };
+    pointerDownPos = { x: e.clientX, y: e.clientY };
     gCanvas.setPointerCapture(e.pointerId);
   });
 
@@ -1442,20 +2822,42 @@
     const rect = gCanvas.getBoundingClientRect();
     const mathX = view.xMin + ((e.clientX - rect.left) / rect.width) * (view.xMax - view.xMin);
     const mathY = view.yMax - ((e.clientY - rect.top) / rect.height) * (view.yMax - view.yMin);
-    document.getElementById('coordReadout').textContent = `x: ${mathX.toFixed(2)}, y: ${mathY.toFixed(2)}`;
 
-    if (!isDragging) return;
-    const dx = ((e.clientX - dragStart.x) / rect.width) * (view.xMax - view.xMin);
-    const dy = ((e.clientY - dragStart.y) / rect.height) * (view.yMax - view.yMin);
-    view.xMin -= dx;
-    view.xMax -= dx;
-    view.yMin += dy;
-    view.yMax += dy;
-    dragStart = { x: e.clientX, y: e.clientY };
-    drawGraph();
+    if (graphCoordMode === 'polar') {
+      const r = Math.hypot(mathX, mathY);
+      let theta = Math.atan2(mathY, mathX);
+      if (theta < 0) theta += 2 * Math.PI;
+      document.getElementById('coordReadout').textContent =
+        `r: ${r.toFixed(2)}, θ: ${theta.toFixed(2)} rad (${(theta * 180 / Math.PI).toFixed(0)}°)`;
+    } else {
+      document.getElementById('coordReadout').textContent = `x: ${mathX.toFixed(2)}, y: ${mathY.toFixed(2)}`;
+    }
+
+    if (isDragging) {
+      const dx = ((e.clientX - dragStart.x) / rect.width) * (view.xMax - view.xMin);
+      const dy = ((e.clientY - dragStart.y) / rect.height) * (view.yMax - view.yMin);
+      view.xMin -= dx;
+      view.xMax -= dx;
+      view.yMin += dy;
+      view.yMax += dy;
+      dragStart = { x: e.clientX, y: e.clientY };
+      drawGraph();
+    } else if (traceEnabled) {
+      updateTraceAtCursor(mathX, mathY);
+    }
   });
 
-  gCanvas.addEventListener('pointerup', () => { isDragging = false; });
+  gCanvas.addEventListener('pointerup', e => {
+    const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+    isDragging = false;
+    if (moved < 5 && traceEnabled) {
+      const rect = gCanvas.getBoundingClientRect();
+      const mathX = view.xMin + ((e.clientX - rect.left) / rect.width) * (view.xMax - view.xMin);
+      const mathY = view.yMax - ((e.clientY - rect.top) / rect.height) * (view.yMax - view.yMin);
+      updateTraceAtCursor(mathX, mathY);
+    }
+  });
+
   gCanvas.addEventListener('wheel', e => {
     e.preventDefault();
     zoomGraph(e.deltaY > 0 ? 1.15 : 0.87);
@@ -1826,9 +3228,10 @@
     }
   });
 
-  // Initialize default 3x3 grids
+  // Initialize default 3x3 grids & initial value table
   buildGrid('A');
   buildGrid('B');
+  buildValueTable();
 </script>
 </body>
 </html>
