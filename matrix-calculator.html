@@ -157,9 +157,9 @@
     .matrix-grid {
       display: grid;
       gap: 0.4rem;
-      margin: 1rem 0;
+      margin: 1rem 0 0.75rem 0;
       overflow-x: auto;
-      padding-bottom: 0.25rem;
+      padding: 0.25rem;
     }
 
     .matrix-grid input {
@@ -168,7 +168,105 @@
       text-align: center;
       padding: 0.55rem 0.35rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.95rem;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      caret-color: #60a5fa;
+    }
+
+    /* Highlighted active cell for on-screen mobile keypad */
+    .matrix-grid input.active-cell {
+      border-color: #3b82f6;
+      background: #172554;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55);
+      color: #ffffff;
+    }
+
+    .matrix-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .active-cell-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    /* Mobile-friendly On-Screen Matrix Keypad */
+    .matrix-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.85rem;
+      padding: 0.55rem;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .matrix-keypad button {
+      padding: 0.65rem 0.25rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .matrix-keypad button:hover {
+      background: #273549;
+    }
+
+    .matrix-keypad button:active {
+      transform: scale(0.97);
+      background: #334155;
+    }
+
+    .matrix-keypad button.mk-sign {
+      background: #1e3a8a;
+      border-color: #2563eb;
+      color: #bfdbfe;
+    }
+    .matrix-keypad button.mk-sign:hover {
+      background: #1d4ed8;
+    }
+
+    .matrix-keypad button.mk-op {
+      background: #0f172a;
+      color: #93c5fd;
+    }
+
+    .matrix-keypad button.mk-del {
+      background: #7f1d1d;
+      border-color: #991b1b;
+      color: #fecaca;
+      font-size: 0.9rem;
+    }
+    .matrix-keypad button.mk-del:hover {
+      background: #991b1b;
+    }
+
+    .matrix-keypad button.mk-next {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+    .matrix-keypad button.mk-next:hover {
+      background: var(--accent-hover);
     }
 
     .controls {
@@ -787,8 +885,36 @@
         </span>
       </h2>
       <div id="gridA" class="matrix-grid"></div>
-      <button class="secondary" onclick="clearMatrix('A')">Clear</button>
-      <button class="secondary" onclick="identityMatrix('A')">Identity</button>
+      <div class="matrix-actions-row">
+        <div style="display: flex; gap: 0.45rem;">
+          <button class="secondary" onclick="clearMatrix('A')">Clear</button>
+          <button class="secondary" onclick="identityMatrix('A')">Identity</button>
+        </div>
+        <span id="activeCellLabelA" class="active-cell-badge">Cell (1, 1)</span>
+      </div>
+
+      <!-- On-Screen Keypad directly below Matrix A -->
+      <div class="matrix-keypad" aria-label="Matrix A Keypad">
+        <button type="button" onclick="matrixPadInput('A', '7')">7</button>
+        <button type="button" onclick="matrixPadInput('A', '8')">8</button>
+        <button type="button" onclick="matrixPadInput('A', '9')">9</button>
+        <button type="button" class="mk-del" onclick="matrixPadBackspace('A')">DEL</button>
+
+        <button type="button" onclick="matrixPadInput('A', '4')">4</button>
+        <button type="button" onclick="matrixPadInput('A', '5')">5</button>
+        <button type="button" onclick="matrixPadInput('A', '6')">6</button>
+        <button type="button" class="mk-sign" onclick="matrixPadToggleSign('A')">+/−</button>
+
+        <button type="button" onclick="matrixPadInput('A', '1')">1</button>
+        <button type="button" onclick="matrixPadInput('A', '2')">2</button>
+        <button type="button" onclick="matrixPadInput('A', '3')">3</button>
+        <button type="button" class="mk-op" onclick="matrixPadInput('A', '/')">/</button>
+
+        <button type="button" onclick="matrixPadInput('A', '0')">0</button>
+        <button type="button" onclick="matrixPadInput('A', '.')">.</button>
+        <button type="button" class="mk-op" onclick="matrixPadClearCell('A')">C</button>
+        <button type="button" class="mk-next" onclick="matrixPadNext('A')">Next →</button>
+      </div>
     </div>
 
     <!-- Matrix B -->
@@ -801,8 +927,36 @@
         </span>
       </h2>
       <div id="gridB" class="matrix-grid"></div>
-      <button class="secondary" onclick="clearMatrix('B')">Clear</button>
-      <button class="secondary" onclick="identityMatrix('B')">Identity</button>
+      <div class="matrix-actions-row">
+        <div style="display: flex; gap: 0.45rem;">
+          <button class="secondary" onclick="clearMatrix('B')">Clear</button>
+          <button class="secondary" onclick="identityMatrix('B')">Identity</button>
+        </div>
+        <span id="activeCellLabelB" class="active-cell-badge">Cell (1, 1)</span>
+      </div>
+
+      <!-- On-Screen Keypad directly below Matrix B -->
+      <div class="matrix-keypad" aria-label="Matrix B Keypad">
+        <button type="button" onclick="matrixPadInput('B', '7')">7</button>
+        <button type="button" onclick="matrixPadInput('B', '8')">8</button>
+        <button type="button" onclick="matrixPadInput('B', '9')">9</button>
+        <button type="button" class="mk-del" onclick="matrixPadBackspace('B')">DEL</button>
+
+        <button type="button" onclick="matrixPadInput('B', '4')">4</button>
+        <button type="button" onclick="matrixPadInput('B', '5')">5</button>
+        <button type="button" onclick="matrixPadInput('B', '6')">6</button>
+        <button type="button" class="mk-sign" onclick="matrixPadToggleSign('B')">+/−</button>
+
+        <button type="button" onclick="matrixPadInput('B', '1')">1</button>
+        <button type="button" onclick="matrixPadInput('B', '2')">2</button>
+        <button type="button" onclick="matrixPadInput('B', '3')">3</button>
+        <button type="button" class="mk-op" onclick="matrixPadInput('B', '/')">/</button>
+
+        <button type="button" onclick="matrixPadInput('B', '0')">0</button>
+        <button type="button" onclick="matrixPadInput('B', '.')">.</button>
+        <button type="button" class="mk-op" onclick="matrixPadClearCell('B')">C</button>
+        <button type="button" class="mk-next" onclick="matrixPadNext('B')">Next →</button>
+      </div>
     </div>
 
     <!-- Operations -->
@@ -1254,7 +1408,7 @@
 <div id="pinModal" class="modal-backdrop">
   <div class="modal-card">
     <h3 id="modalTitle">Start Test Lockdown</h3>
-    <p id="modalDesc">Create a session Proctor PIN (not stored in page source).</p>
+    <p id="modalDesc">Create a Proctor PIN for this test session (not stored in page source).</p>
     <input type="password" id="pinInput1" placeholder="Enter PIN" autocomplete="off" />
     <input type="password" id="pinInput2" placeholder="Confirm PIN" autocomplete="off" />
     <div id="modalError" class="modal-error"></div>
@@ -1476,7 +1630,7 @@
     return null;
   }
 
-  // --- MATRIX CALCULATOR LOGIC ---
+  // --- MATRIX CALCULATOR & ON-SCREEN KEYPAD LOGIC ---
   const MAX_SIZE = 6;
   let sessionPin = null;
   let isLocked = false;
@@ -1486,6 +1640,12 @@
   let lastScalarResult = null;
   let lastEigenResult = null;
   let matrixExactMode = true;
+
+  // Tracks active cell & whether the next digit tap should overwrite the default value
+  const activeMatrixCell = {
+    A: { r: 0, c: 0, fresh: true },
+    B: { r: 0, c: 0, fresh: true }
+  };
 
   ['rowsA', 'colsA', 'rowsB', 'colsB'].forEach(id => {
     const sel = document.getElementById(id);
@@ -1500,13 +1660,169 @@
 
   function parseMatrixCell(rawStr) {
     const s = String(rawStr || '').trim();
-    if (!s) return 0;
+    if (!s || s === '-' || s === '.') return 0;
     if (/^[+-]?\d+(\.\d+)?\s*\/\s*[+-]?\d+(\.\d+)?$/.test(s)) {
       const [num, den] = s.split('/').map(Number);
       return den !== 0 ? num / den : 0;
     }
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
+  }
+
+  function selectMatrixCell(name, r, c, focusInput = false) {
+    const rows = parseInt(document.getElementById(`rows${name}`).value);
+    const cols = parseInt(document.getElementById(`cols${name}`).value);
+    const safeR = Math.min(Math.max(0, r), rows - 1);
+    const safeC = Math.min(Math.max(0, c), cols - 1);
+
+    // Clear previous active highlight inside this matrix
+    const container = document.getElementById(`grid${name}`);
+    container.querySelectorAll('input').forEach(el => el.classList.remove('active-cell'));
+
+    activeMatrixCell[name] = { r: safeR, c: safeC, fresh: true };
+    const targetInp = document.getElementById(`${name}_${safeR}_${safeC}`);
+    if (targetInp) {
+      targetInp.classList.add('active-cell');
+      if (focusInput) {
+        targetInp.focus({ preventScroll: true });
+      }
+    }
+
+    const badge = document.getElementById(`activeCellLabel${name}`);
+    if (badge) {
+      badge.textContent = `Cell (${safeR + 1}, ${safeC + 1})`;
+    }
+  }
+
+  function getActiveCellInput(name) {
+    const state = activeMatrixCell[name];
+    let inp = document.getElementById(`${name}_${state.r}_${state.c}`);
+    if (!inp) {
+      selectMatrixCell(name, 0, 0, false);
+      inp = document.getElementById(`${name}_0_0`);
+    }
+    return inp;
+  }
+
+  // Keypad: Insert character (0-9, ., /)
+  function matrixPadInput(name, ch) {
+    const inp = getActiveCellInput(name);
+    if (!inp) return;
+    const state = activeMatrixCell[name];
+    let val = inp.value;
+
+    if (state.fresh) {
+      if (ch === '.') {
+        val = '0.';
+      } else if (ch === '/') {
+        val = '0/';
+      } else {
+        val = ch;
+      }
+      state.fresh = false;
+    } else {
+      if (ch === '.') {
+        // Allow one decimal point per numerator/denominator part
+        const parts = val.split('/');
+        if (parts[parts.length - 1].includes('.')) return;
+        if (parts[parts.length - 1] === '' || parts[parts.length - 1] === '-') {
+          val += '0.';
+        } else {
+          val += '.';
+        }
+      } else if (ch === '/') {
+        // Allow only one fraction slash
+        if (val.includes('/')) return;
+        if (val === '' || val === '-') {
+          val += '1/';
+        } else {
+          val += '/';
+        }
+      } else {
+        if (val === '0') {
+          val = ch;
+        } else if (val === '-0') {
+          val = '-' + ch;
+        } else {
+          val += ch;
+        }
+      }
+    }
+
+    inp.value = val;
+  }
+
+  // Keypad: Toggle negative sign (+/−)
+  function matrixPadToggleSign(name) {
+    const inp = getActiveCellInput(name);
+    if (!inp) return;
+    const state = activeMatrixCell[name];
+    let val = inp.value.trim();
+
+    if (state.fresh && (val === '0' || val === '')) {
+      inp.value = '-';
+      state.fresh = false;
+      return;
+    }
+
+    state.fresh = false;
+    if (val.startsWith('-')) {
+      inp.value = val.slice(1) || '0';
+      if (inp.value === '0') state.fresh = true;
+    } else if (val === '0' || val === '') {
+      inp.value = '-';
+    } else {
+      inp.value = '-' + val;
+    }
+  }
+
+  // Keypad: Backspace (DEL)
+  function matrixPadBackspace(name) {
+    const inp = getActiveCellInput(name);
+    if (!inp) return;
+    const state = activeMatrixCell[name];
+    let val = inp.value;
+
+    if (val.length <= 1 || (val.length === 2 && val.startsWith('-'))) {
+      inp.value = '0';
+      state.fresh = true;
+    } else {
+      inp.value = val.slice(0, -1);
+      state.fresh = false;
+    }
+  }
+
+  // Keypad: Clear current cell to 0 (C)
+  function matrixPadClearCell(name) {
+    const inp = getActiveCellInput(name);
+    if (!inp) return;
+    inp.value = '0';
+    activeMatrixCell[name].fresh = true;
+  }
+
+  // Keypad: Advance to next cell in reading order (Next →)
+  function matrixPadNext(name) {
+    const rows = parseInt(document.getElementById(`rows${name}`).value);
+    const cols = parseInt(document.getElementById(`cols${name}`).value);
+    const state = activeMatrixCell[name];
+
+    // Normalize lone '-' or trailing '/' before leaving cell
+    const currInp = getActiveCellInput(name);
+    if (currInp && (currInp.value === '-' || currInp.value === '' || currInp.value.endsWith('/'))) {
+      currInp.value = '0';
+    }
+
+    let nextR = state.r;
+    let nextC = state.c + 1;
+    if (nextC >= cols) {
+      nextC = 0;
+      nextR += 1;
+    }
+    if (nextR >= rows) {
+      nextR = 0;
+      nextC = 0;
+    }
+    selectMatrixCell(name, nextR, nextC, false);
   }
 
   function buildGrid(name) {
@@ -1520,13 +1836,38 @@
       for (let j = 0; j < c; j++) {
         const inp = document.createElement('input');
         inp.type = 'text';
-        inp.inputMode = 'decimal';
+        // inputmode="none" suppresses the native iPhone phone/number keyboard
+        // while keeping physical desktop keyboard entry functional!
+        inp.setAttribute('inputmode', 'none');
+        inp.autocomplete = 'off';
         inp.value = '0';
         inp.id = `${name}_${i}_${j}`;
-        inp.onfocus = () => inp.select();
+
+        inp.addEventListener('pointerdown', () => {
+          selectMatrixCell(name, i, j, false);
+        });
+
+        inp.addEventListener('focus', () => {
+          selectMatrixCell(name, i, j, false);
+        });
+
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            matrixPadNext(name);
+            const nextInp = getActiveCellInput(name);
+            if (nextInp) nextInp.focus();
+          } else if (activeMatrixCell[name].fresh && /^[0-9.\-]$/.test(e.key)) {
+            inp.value = '';
+            activeMatrixCell[name].fresh = false;
+          }
+        });
+
         container.appendChild(inp);
       }
     }
+
+    selectMatrixCell(name, 0, 0, false);
   }
 
   function getMatrix(name) {
@@ -1585,6 +1926,7 @@
         }
       }
     }
+    selectMatrixCell(targetName, 0, 0, false);
   }
 
   function clearMatrix(name) {
@@ -1593,6 +1935,7 @@
     for (let i = 0; i < r; i++)
       for (let j = 0; j < c; j++)
         document.getElementById(`${name}_${i}_${j}`).value = 0;
+    selectMatrixCell(name, 0, 0, false);
   }
 
   function identityMatrix(name) {
@@ -1601,6 +1944,7 @@
     for (let i = 0; i < r; i++)
       for (let j = 0; j < c; j++)
         document.getElementById(`${name}_${i}_${j}`).value = (i === j ? 1 : 0);
+    selectMatrixCell(name, 0, 0, false);
   }
 
   function multiplyMatrices(M1, M2, label1, label2) {
@@ -3414,18 +3758,15 @@
     const sy = (bounds.yMax - bounds.yMin) / 2 || 1;
     const sz = (bounds.zMax - bounds.zMin) / 2 || 1;
 
-    // Normalize into [-1, 1]^3
     const nx = (pt.x - cx) / sx;
     const ny = (pt.y - cy) / sy;
     const nz = (pt.z - cz) / sz;
 
-    // Rotate around Z (yaw)
     const cosY = Math.cos(cam3d.yaw);
     const sinY = Math.sin(cam3d.yaw);
     const rx = nx * cosY - ny * sinY;
     const ry = nx * sinY + ny * cosY;
 
-    // Rotate around X (pitch)
     const cosP = Math.cos(cam3d.pitch);
     const sinP = Math.sin(cam3d.pitch);
     const py3 = ry * cosP - nz * sinP;
@@ -3443,7 +3784,6 @@
   }
 
   function getShadedTriangleColor(tri) {
-    // Two-sided diffuse directional lighting
     const lx = 0.45, ly = -0.55, lz = 0.70;
     const dot = Math.abs(tri.normal.x * lx + tri.normal.y * ly + tri.normal.z * lz);
     const shade = 0.42 + 0.58 * dot;
@@ -3451,17 +3791,14 @@
 
     let r, g, b;
     if (tri.palette === 0) {
-      // Cyan -> Indigo height gradient
       r = Math.round((30 + 110 * t) * shade);
       g = Math.round((130 + 95 * t) * shade);
       b = Math.round((245 - 20 * t) * shade);
     } else if (tri.palette === 1) {
-      // Amber -> Rose second surface
       r = Math.round((245) * shade);
       g = Math.round((110 + 90 * t) * shade);
       b = Math.round((70 + 110 * t) * shade);
     } else {
-      // Emerald -> Sky implicit isosurface
       r = Math.round((25 + 65 * t) * shade);
       g = Math.round((185 + 50 * t) * shade);
       b = Math.round((150 + 95 * t) * shade);
@@ -3486,7 +3823,6 @@
     const bounds = get3dDomainBounds();
     const { xMin, xMax, yMin, yMax, zMin, zMax } = bounds;
 
-    // Draw 3D Bounding Box Edges
     const boxCorners = [
       { x: xMin, y: yMin, z: zMin }, { x: xMax, y: yMin, z: zMin },
       { x: xMax, y: yMax, z: zMin }, { x: xMin, y: yMax, z: zMin },
@@ -3509,7 +3845,6 @@
       ctx.stroke();
     });
 
-    // Draw Coordinate Axes through Origin (clamped to bounds)
     const ox = Math.min(Math.max(0, xMin), xMax);
     const oy = Math.min(Math.max(0, yMin), yMax);
     const oz = Math.min(Math.max(0, zMin), zMax);
@@ -3535,7 +3870,6 @@
       ctx.fillText(ax.label, b.sx + 5, b.sy + 4);
     });
 
-    // Project and Painter-Sort Mesh Triangles (Back-to-Front)
     const projectedTris = mesh3dTriangles.map(tri => {
       const pa = project3dPoint(tri.a, bounds, w, h);
       const pb = project3dPoint(tri.b, bounds, w, h);
